@@ -1,7 +1,7 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import { Component, Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 const Recorrido3D = lazy(() => import("./Recorrido3D.jsx"));
 import { encuadreInicial, letraPx, limitarCamara, escalaModal } from "./camara.js";
-import { puntoEnRuta, girar360, limitarAltura, limitarInclinacion, ALTURA_DEFECTO } from "./camara3d.js";
+import { puntoEnRuta, girar360, limitarAltura, limitarInclinacion, ALTURA_DEFECTO, FOV_DEFECTO, limitarFov, zoomPinza, normalizarGiro, factorZoomSeguro } from "./camara3d.js";
 import { AnimatePresence, motion } from "motion/react";
 import { LUGARES, ESENCIALES, rutaEntre, instrucciones, esResidencia, AVISO_RESIDENCIAS } from "./data.js";
 
@@ -20,6 +20,25 @@ const COLOR = {
 
 const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
+// Si el 3D truena (WebGL, modelo, memoria), mensaje literal y salida al
+// mapa plano: nunca una pantalla verde sin botón.
+class LimiteError3D extends Component {
+  state = { fallo: false };
+  static getDerivedStateFromError() { return { fallo: true }; }
+  render() {
+    if (!this.state.fallo) return this.props.children;
+    return (
+      <div className="escena-error" role="alert">
+        <p>El recorrido 3D se detuvo en este celular.</p>
+        <div className="acciones">
+          <button type="button" className="primario" onClick={this.props.onSalir}>Volver al mapa plano</button>
+          <button type="button" onClick={() => { this.setState({ fallo: false }); this.props.onReintentar(); }}>Reintentar el 3D</button>
+        </div>
+      </div>
+    );
+  }
+}
+
 export default function App() {
   const [desde, setDesde] = useState("");
   const [hasta, setHasta] = useState("");
@@ -36,6 +55,11 @@ export default function App() {
   const [giro, setGiro] = useState(0);
   const [inclinacion, setInclinacion] = useState(0);
   const [alturaCamara, setAlturaCamara] = useState(ALTURA_DEFECTO);
+  const [fov, setFov] = useState(FOV_DEFECTO);
+  const [sesion3d, setSesion3d] = useState(0);
+  const punteros3d = useRef(new Map());
+  const pinza3d = useRef(0);
+  const ultimoGiroSensor = useRef(0);
   const baseGiroscopio = useRef(null);
   const [reproduciendo, setReproduciendo] = useState(false);
   const giroRef = useRef(null);
@@ -65,10 +89,29 @@ export default function App() {
   const [arrastre, setArrastre] = useState(0);
 
   useEffect(() => {
+    // Safari iOS ignora user-scalable: sin esto la pinza hace zoom de
+    // página al máximo y los botones quedan fuera de pantalla.
+    const sinZoomPagina = (e) => e.preventDefault();
+    document.addEventListener("gesturestart", sinZoomPagina);
+    document.addEventListener("gesturechange", sinZoomPagina);
+    document.addEventListener("dblclick", sinZoomPagina);
+    return () => {
+      document.removeEventListener("gesturestart", sinZoomPagina);
+      document.removeEventListener("gesturechange", sinZoomPagina);
+      document.removeEventListener("dblclick", sinZoomPagina);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!guiado || !giroscopio) return;
     baseGiroscopio.current = null;
     const alGirar = (e) => {
       if (e.alpha == null) return;
+      // El sensor puede disparar 60 veces/s y cada aviso re-renderiza
+      // todo el mapa: topado a ~20/s para no saturar celulares modestos.
+      const ahora = performance.now();
+      if (ahora - ultimoGiroSensor.current < 50) return;
+      ultimoGiroSensor.current = ahora;
       // Calibrado al encender: el celular no salta a un rumbo absoluto,
       // girar el cuerpo gira la vista 360 desde donde estaba mirando.
       if (!baseGiroscopio.current) {
@@ -79,7 +122,7 @@ export default function App() {
       let dAlpha = e.alpha - b.alpha;
       if (dAlpha > 180) dAlpha -= 360;
       if (dAlpha < -180) dAlpha += 360;
-      setGiro(b.giro - dAlpha);
+      setGiro(normalizarGiro(b.giro - dAlpha));
       if (e.beta != null) setInclinacion(limitarInclinacion(b.inclinacion + (e.beta - b.beta) * 0.7));
     };
     window.addEventListener("deviceorientation", alGirar);
@@ -91,7 +134,7 @@ export default function App() {
   useEffect(() => {
     if (!guiado || !reproduciendo) return;
     const id = setInterval(() =>
-      setProgreso((v) => Math.min(1, v + 0.004)), 50);
+      setProgreso((v) => Math.min(1, v + 0.008)), 100);
     return () => clearInterval(id);
   }, [guiado, reproduciendo]);
 
@@ -148,7 +191,19 @@ export default function App() {
     : [];
 
   const zoom = (factor) =>
-    setCamara((c) => limitarCamara({ ...c, ancho: c.ancho / factor }));
+    setCamara((c) => limitarCamara({ ...c, ancho: c.ancho / factorZoomSeguro(factor) }));
+
+  const salirRecorrido = () => {
+    setGuiado(false); setReproduciendo(false); setGiroscopio(false);
+    setGiro(0); setInclinacion(0); setFov(FOV_DEFECTO);
+    punteros3d.current.clear(); pinza3d.current = 0; giroRef.current = null;
+    setCamara(encuadreInicial(vp));
+  };
+  const restablecerVista3d = () => {
+    setGiro(0); setInclinacion(0); setFov(FOV_DEFECTO);
+    setAlturaCamara(ALTURA_DEFECTO);
+    punteros3d.current.clear(); pinza3d.current = 0; giroRef.current = null;
+  };
 
   const enMapa = {
     onPointerDown(e) {
@@ -420,24 +475,60 @@ export default function App() {
           <div className="escena"
             onPointerDown={(e) => {
               e.currentTarget.setPointerCapture(e.pointerId);
-              giroRef.current = { x: e.clientX, y: e.clientY };
+              punteros3d.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+              if (punteros3d.current.size === 1) giroRef.current = { x: e.clientX, y: e.clientY };
+              if (punteros3d.current.size === 2) {
+                const [a, b] = [...punteros3d.current.values()];
+                pinza3d.current = Math.hypot(a.x - b.x, a.y - b.y);
+                giroRef.current = null;
+              }
             }}
             onPointerMove={(e) => {
+              if (!punteros3d.current.has(e.pointerId)) return;
+              punteros3d.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+              if (punteros3d.current.size === 2) {
+                // Pinza en el 3D = zoom de cámara topado, no zoom de
+                // página ni salto de giro al meter el segundo dedo.
+                const [a, b] = [...punteros3d.current.values()];
+                const d = Math.hypot(a.x - b.x, a.y - b.y);
+                if (pinza3d.current) setFov((f) => zoomPinza(f, pinza3d.current, d));
+                pinza3d.current = d;
+                return;
+              }
               if (!giroRef.current || giroscopio) return;
-              // Giro 360 real, sin tope: arrastrar da la vuelta completa;
-              // vertical inclina la mirada como al mover la cabeza.
-              setGiro((g) => girar360(g, (e.clientX - giroRef.current.x) * 0.45));
+              setGiro((g) => normalizarGiro(girar360(g, (e.clientX - giroRef.current.x) * 0.45)));
               setInclinacion((v) => limitarInclinacion(v - (e.clientY - giroRef.current.y) * 0.3));
               giroRef.current = { x: e.clientX, y: e.clientY };
             }}
-            onPointerUp={() => { giroRef.current = null; }}
-            onPointerCancel={() => { giroRef.current = null; }}>
-            <Suspense fallback={<p className="escena-cargando">Cargando el campus 3D…</p>}>
-              <Recorrido3D ruta={ruta} punto={puntoGuiado} giro={giro} inclinacion={inclinacion} altura={alturaCamara} />
-            </Suspense>
+            onPointerUp={(e) => {
+              punteros3d.current.delete(e.pointerId);
+              pinza3d.current = 0;
+              const [restante] = [...punteros3d.current.values()];
+              giroRef.current = restante ? { ...restante } : null;
+            }}
+            onPointerCancel={(e) => {
+              punteros3d.current.delete(e.pointerId);
+              pinza3d.current = 0; giroRef.current = null;
+            }}
+            onWheel={(e) => setFov((f) => limitarFov(f + (e.deltaY < 0 ? -4 : 4)))}>
+            <LimiteError3D key={sesion3d} onSalir={salirRecorrido}
+              onReintentar={() => setSesion3d((v) => v + 1)}>
+              <Suspense fallback={<p className="escena-cargando">Cargando el campus 3D…</p>}>
+                <Recorrido3D key={sesion3d} ruta={ruta} punto={puntoGuiado} giro={giro}
+                  inclinacion={inclinacion} altura={alturaCamara} fov={fov}
+                  onSalir={salirRecorrido}
+                  onReintentar={() => setSesion3d((v) => v + 1)} />
+              </Suspense>
+            </LimiteError3D>
+            <button type="button" className="salir-3d"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={salirRecorrido}>✕ Salir del 3D</button>
+            <button type="button" className="restablecer-3d"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={restablecerVista3d}>◎ Restablecer vista</button>
             <p className="escena-ayuda">
               {giroscopio ? "Girá el celular para mirar alrededor, como en la calle"
-                : "Arrastrá para mirar alrededor 360°"}
+                : "Arrastrá para mirar 360° · Pinza para acercar o alejar"}
             </p>
           </div>
           <p className="recorrido-paso">{pasos[puntoGuiado.paso]}</p>
@@ -463,7 +554,7 @@ export default function App() {
             <button type="button" aria-pressed={giroscopio} onClick={alternarGiroscopio}>
               Giroscopio {giroscopio ? "on" : "off"}
             </button>
-            <button type="button" onClick={() => { setGuiado(false); setReproduciendo(false); }}>
+            <button type="button" onClick={salirRecorrido}>
               Salir del recorrido
             </button>
           </div>

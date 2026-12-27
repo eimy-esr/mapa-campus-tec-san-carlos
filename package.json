@@ -16,7 +16,7 @@
     "build": "vite build",
     "dev": "vite",
     "preview": "vite preview",
-    "test": "node scripts/validar-rutas.mjs && node scripts/validar-vistas.mjs && node scripts/validar-residencias.mjs && node scripts/validar-calle.mjs",
+    "test": "node scripts/validar-rutas.mjs && node scripts/validar-vistas.mjs && node scripts/validar-residencias.mjs && node scripts/validar-calle.mjs && node scripts/validar-crash.mjs",
     "prebuild": "node scripts/generar-campus-3d.mjs && mkdir -p public && sculta-3d eval --strict --scene --out public/campus.glb modelos/campus.sculta"
   },
   "type": "module",
