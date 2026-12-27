@@ -2,10 +2,12 @@
   "dependencies": {
     "motion": "^11.15.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^4.3.4",
+    "sculta-3d": "^0.5.1",
     "vite": "^6.0.7"
   },
   "name": "mapa-campus-tec-san-carlos",
@@ -14,7 +16,8 @@
     "build": "vite build",
     "dev": "vite",
     "preview": "vite preview",
-    "test": "node scripts/validar-rutas.mjs && node scripts/validar-vistas.mjs && node scripts/validar-residencias.mjs"
+    "test": "node scripts/validar-rutas.mjs && node scripts/validar-vistas.mjs && node scripts/validar-residencias.mjs",
+    "prebuild": "node scripts/generar-campus-3d.mjs && mkdir -p public && sculta-3d eval --strict --scene --out public/campus.glb modelos/campus.sculta"
   },
   "type": "module",
   "version": "2.0.0"

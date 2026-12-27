@@ -150,16 +150,16 @@ body {
   max-height: 78dvh; overflow: auto;
 }
 .escena {
-  position: relative; height: 34dvh; min-height: 210px; overflow: hidden;
-  border-radius: 14px; background: linear-gradient(#cfe6f5, #e8f3e2);
-  perspective: 620px; touch-action: none; cursor: grab;
+  position: relative; height: 42dvh; min-height: 240px; overflow: hidden;
+  border-radius: 14px; background: #cfe6c8;
+  touch-action: none; cursor: grab;
 }
-.suelo {
-  position: absolute; left: 50%; top: 54%; width: 340px; height: 400px;
-  margin: -200px 0 0 -170px; transform-style: preserve-3d;
-  transition: transform .08s linear; will-change: transform;
+.escena-3d { position: absolute; inset: 0; }
+.escena-3d canvas { width: 100%; height: 100%; display: block; }
+.escena-cargando, .escena-error {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  margin: 0; padding: 20px; text-align: center; font-weight: 650; color: #33473a;
 }
-.suelo svg { width: 100%; height: 100%; display: block; }
 .escena-ayuda {
   position: absolute; left: 0; right: 0; bottom: 6px; margin: 0; text-align: center;
   font-size: 13.5px; font-weight: 650; color: #33473a;

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+const Recorrido3D = lazy(() => import("./Recorrido3D.jsx"));
 import { encuadreInicial, letraPx, limitarCamara } from "./camara.js";
 import { AnimatePresence, motion } from "motion/react";
 import { LUGARES, ESENCIALES, rutaEntre, instrucciones, esResidencia, AVISO_RESIDENCIAS } from "./data.js";
@@ -393,22 +394,9 @@ export default function App() {
             }}
             onPointerUp={() => { giroRef.current = null; }}
             onPointerCancel={() => { giroRef.current = null; }}>
-            <div className="suelo" style={{
-              transform: `rotateX(58deg) rotateZ(${giro}deg)`,
-            }}>
-              <svg viewBox="0 0 100 118" aria-hidden="true">
-                <rect x="0" y="0" width="100" height="118" fill="#b9dcb0" />
-                <polyline points={ruta.puntos.map((pt) => pt.join(",")).join(" ")}
-                  fill="none" stroke="#1d4ed8" strokeWidth="1.6"
-                  strokeLinecap="round" strokeLinejoin="round" />
-                {LUGARES.filter((l) => l.prioridad === 1).map((l) => (
-                  <rect key={l.id} x={l.x - 3} y={l.y - 2} width="6" height="4"
-                    rx="1" fill="#ffffff" stroke="#9db8a4" strokeWidth=".4" />
-                ))}
-                <circle cx={puntoGuiado.x} cy={puntoGuiado.y} r="2.2"
-                  fill="#e11d48" stroke="#fff" strokeWidth=".8" />
-              </svg>
-            </div>
+            <Suspense fallback={<p className="escena-cargando">Cargando el campus 3D…</p>}>
+              <Recorrido3D ruta={ruta} punto={puntoGuiado} giro={giro} />
+            </Suspense>
             <p className="escena-ayuda">
               {giroscopio ? "Girá el celular para mirar alrededor"
                 : "Arrastrá para girar 360°"}

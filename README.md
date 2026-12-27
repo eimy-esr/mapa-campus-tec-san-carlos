@@ -23,6 +23,8 @@ Rutas de ejemplo confirmadas:
 3. Residencias estudiantiles → Comedor
 
 Auditoría, decisiones y pendientes de campo: `docs/AUDITORIA.md`.
+Recorrido guiado 3D con modelo del campus construido con Sculta:
+`docs/SCULTA-3D.md`.
 
 ## Desarrollo
 
