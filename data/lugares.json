@@ -10,7 +10,8 @@
       "coords": [
         52,
         77.2
-      ]
+      ],
+      "descripcion": "Enfermería del Campus TEC San Carlos."
     },
     {
       "alias": [
@@ -22,7 +23,8 @@
       "coords": [
         45.5,
         84
-      ]
+      ],
+      "descripcion": "Biblioteca del Campus TEC San Carlos."
     },
     {
       "alias": [
@@ -34,7 +36,8 @@
       "coords": [
         48.2,
         72
-      ]
+      ],
+      "descripcion": "Comedor del Campus TEC San Carlos."
     },
     {
       "alias": [
@@ -46,7 +49,8 @@
       "coords": [
         52,
         79.3
-      ]
+      ],
+      "descripcion": "Admisión y Registro del Campus TEC San Carlos."
     },
     {
       "alias": [
@@ -58,7 +62,8 @@
       "coords": [
         52,
         73.8
-      ]
+      ],
+      "descripcion": "Tesorería del Campus TEC San Carlos."
     },
     {
       "alias": [
@@ -66,7 +71,8 @@
         "federacion"
       ],
       "id": "feitec",
-      "nombre": "FEITEC"
+      "nombre": "FEITEC",
+      "descripcion": "FEITEC del Campus TEC San Carlos."
     },
     {
       "alias": [
@@ -78,7 +84,8 @@
       "coords": [
         47,
         64.5
-      ]
+      ],
+      "descripcion": "Escuela de Computación del Campus TEC San Carlos."
     },
     {
       "alias": [
@@ -89,7 +96,8 @@
       "coords": [
         42.5,
         75
-      ]
+      ],
+      "descripcion": "Escuela de Electrónica del Campus TEC San Carlos."
     },
     {
       "alias": [
@@ -97,7 +105,8 @@
         "agro"
       ],
       "id": "agronomia",
-      "nombre": "Escuela de Agronomía"
+      "nombre": "Escuela de Agronomía",
+      "descripcion": "Escuela de Agronomía del Campus TEC San Carlos."
     },
     {
       "alias": [
@@ -105,7 +114,8 @@
         "ade"
       ],
       "id": "administracion",
-      "nombre": "Escuela de Administración de Empresas"
+      "nombre": "Escuela de Administración de Empresas",
+      "descripcion": "Escuela de Administración de Empresas del Campus TEC San Carlos."
     },
     {
       "alias": [
@@ -118,7 +128,8 @@
       "coords": [
         34,
         69.5
-      ]
+      ],
+      "descripcion": "Escuela de Idiomas y Ciencias Sociales del Campus TEC San Carlos."
     },
     {
       "alias": [
@@ -131,7 +142,8 @@
       "coords": [
         30.3,
         66.4
-      ]
+      ],
+      "descripcion": "Arte y Cultura (Culturales) del Campus TEC San Carlos."
     },
     {
       "alias": [
@@ -143,7 +155,8 @@
       "coords": [
         39,
         65
-      ]
+      ],
+      "descripcion": "Gimnasio del Campus TEC San Carlos."
     },
     {
       "alias": [
@@ -155,7 +168,8 @@
       "coords": [
         45.5,
         45
-      ]
+      ],
+      "descripcion": "Residencias estudiantiles del Campus TEC San Carlos."
     },
     {
       "alias": [
@@ -168,7 +182,8 @@
       "coords": [
         72,
         87.2
-      ]
+      ],
+      "descripcion": "Entrada principal del Campus TEC San Carlos."
     },
     {
       "alias": [
@@ -181,7 +196,8 @@
       "coords": [
         43.5,
         85.5
-      ]
+      ],
+      "descripcion": "Sala 24/7 del Campus TEC San Carlos."
     },
     {
       "alias": [
@@ -192,7 +208,8 @@
       "coords": [
         52,
         80.8
-      ]
+      ],
+      "descripcion": "DEVESA del Campus TEC San Carlos."
     },
     {
       "alias": [
@@ -203,7 +220,8 @@
       "coords": [
         69.5,
         62
-      ]
+      ],
+      "descripcion": "Jacaranda del Campus TEC San Carlos."
     },
     {
       "alias": [
@@ -214,7 +232,8 @@
       "coords": [
         58,
         85
-      ]
+      ],
+      "descripcion": "CTEC del Campus TEC San Carlos."
     },
     {
       "alias": [
@@ -228,7 +247,8 @@
       "coords": [
         54.8,
         77.2
-      ]
+      ],
+      "descripcion": "El Parqueo de la Bola del Campus TEC San Carlos."
     },
     {
       "id": "porqueriza",
