@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { encuadreInicial, letraPx, limitarCamara } from "./camara.js";
 import { AnimatePresence, motion } from "motion/react";
-import { LUGARES, ESENCIALES, rutaEntre, instrucciones } from "./data.js";
+import { LUGARES, ESENCIALES, rutaEntre, instrucciones, esResidencia, AVISO_RESIDENCIAS } from "./data.js";
 
 const MODOS = [
   ["rapida", "Ruta más rápida"],
@@ -266,6 +266,7 @@ export default function App() {
                 onClick={() => setPasosAbiertos(!pasosAbiertos)}>
                 {pasosAbiertos ? "Ocultar pasos" : "Ver pasos"}
               </button></p>
+            {ruta.pasaResidencias && <p className="aviso-residencias" role="note">{AVISO_RESIDENCIAS}</p>}
             {pasosAbiertos && (
               <ol className="pasos">
                 {pasos.map((paso, i) => <li key={i}>{paso}</li>)}
@@ -300,6 +301,7 @@ export default function App() {
             <div className="asa" aria-hidden="true" />
             <h2>{ficha.nombre}</h2>
             <p>{ficha.descripcion}</p>
+            {esResidencia(ficha.id) && <p className="aviso-residencias" role="note">{AVISO_RESIDENCIAS}</p>}
             <p className="meta">
               Piso {ficha.piso}
               {ficha.simbolos?.length ? ` · ${ficha.simbolos.join(", ")}` : ""}

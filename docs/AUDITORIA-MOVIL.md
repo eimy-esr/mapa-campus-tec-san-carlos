@@ -43,6 +43,16 @@ max-height 48dvh, título 20px y botones de 46px.
 - deslop-ui: mapa dominante, texto literal, un botón primario por vista.
 - review-animations: revisión final de duraciones/curvas antes de mergear.
 
+## Regla de residencias (Elizabeth)
+«Por las residencias solo pueden ir los estudiantes que efectivamente tienen
+beca de residencias. Ya que el portón solo les da acceso a esos estudiantes.
+Y aparte si no eres estudiante residente está prohibido pasar por ahí.»
+Las rutas generales nunca atraviesan la zona de residencias como atajo; solo
+entra una ruta cuyo origen o destino sea de residencias, con aviso visible en
+la tarjeta de ruta y en la ficha. `scripts/validar-residencias.mjs` revisa
+todas las rutas generales en los 4 modos y que Residencias→Comedor sigue
+funcionando con el aviso.
+
 ## Verificación
 `npm test` (rutas + vistas) y `npm run build` en verde. Falta prueba en
 teléfono real de Abraham/Eliza: legibilidad al cargar, tamaño de modales y

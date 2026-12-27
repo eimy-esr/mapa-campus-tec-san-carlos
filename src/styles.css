@@ -113,3 +113,8 @@ body {
   .resultado { width: 460px; }
   .hoja { left: auto; right: 20px; bottom: 20px; width: 430px; border-radius: 22px; }
 }
+
+.aviso-residencias {
+  background: #fff3cd; border: 1.5px solid #d9a400; border-radius: 11px;
+  padding: 8px 11px; font-size: 14.5px; line-height: 1.4; font-weight: 600;
+}
