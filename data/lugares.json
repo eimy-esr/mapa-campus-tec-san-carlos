@@ -229,6 +229,114 @@
         54.8,
         77.2
       ]
+    },
+    {
+      "id": "porqueriza",
+      "nombre": "Porqueriza",
+      "coords": [
+        18,
+        30
+      ],
+      "descripcion": "Porqueriza del Campus TEC San Carlos. Entrada y piso por confirmar en campo."
+    },
+    {
+      "id": "psicologia-clinica",
+      "nombre": "Psicología Clínica",
+      "coords": [
+        44,
+        62
+      ],
+      "descripcion": "Psicología Clínica del Campus TEC San Carlos. Entrada y piso por confirmar en campo."
+    },
+    {
+      "id": "colegio-cientifico",
+      "nombre": "Colegio Científico",
+      "coords": [
+        70,
+        58
+      ],
+      "descripcion": "Colegio Científico del Campus TEC San Carlos. Entrada y piso por confirmar en campo."
+    },
+    {
+      "id": "transportes",
+      "nombre": "Transportes",
+      "coords": [
+        76,
+        72
+      ],
+      "descripcion": "Transportes del Campus TEC San Carlos. Entrada y piso por confirmar en campo."
+    },
+    {
+      "id": "mariposario",
+      "nombre": "Mariposario",
+      "coords": [
+        30,
+        44
+      ],
+      "descripcion": "Mariposario del Campus TEC San Carlos. Entrada y piso por confirmar en campo."
+    },
+    {
+      "id": "biotec",
+      "nombre": "BIOTEC",
+      "coords": [
+        36,
+        50
+      ],
+      "descripcion": "BIOTEC del Campus TEC San Carlos. Entrada y piso por confirmar en campo."
+    },
+    {
+      "id": "casa-esmeralda",
+      "nombre": "Casa Esmeralda",
+      "coords": [
+        62,
+        44
+      ],
+      "descripcion": "Casa Esmeralda del Campus TEC San Carlos. Entrada y piso por confirmar en campo."
+    },
+    {
+      "id": "genfores",
+      "nombre": "GENFORES",
+      "coords": [
+        68,
+        38
+      ],
+      "descripcion": "GENFORES del Campus TEC San Carlos. Entrada y piso por confirmar en campo."
+    },
+    {
+      "id": "lecheria",
+      "nombre": "Lechería",
+      "coords": [
+        22,
+        38
+      ],
+      "descripcion": "Lechería del Campus TEC San Carlos. Entrada y piso por confirmar en campo."
+    },
+    {
+      "id": "plaza-tec",
+      "nombre": "Plaza TEC",
+      "coords": [
+        36,
+        58
+      ],
+      "descripcion": "Plaza TEC del Campus TEC San Carlos. Entrada y piso por confirmar en campo."
+    },
+    {
+      "id": "piscina",
+      "nombre": "Piscina",
+      "coords": [
+        38,
+        63
+      ],
+      "descripcion": "Piscina del Campus TEC San Carlos. Entrada y piso por confirmar en campo."
+    },
+    {
+      "id": "labs-computacion",
+      "nombre": "Labs de Computación",
+      "coords": [
+        44,
+        66
+      ],
+      "descripcion": "Labs de Computación del Campus TEC San Carlos. Entrada y piso por confirmar en campo."
     }
   ],
   "rutasEjemplo": [

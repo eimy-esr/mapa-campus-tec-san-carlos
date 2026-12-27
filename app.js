@@ -1,5 +1,6 @@
 const desde = document.querySelector("#desde");
 const hasta = document.querySelector("#hasta");
+const modo = document.querySelector("#modo");
 const resultado = document.querySelector("#resultado");
 const visor = document.querySelector("#visor");
 const mapa = document.querySelector("#mapa");
@@ -197,7 +198,7 @@ function actualizar() {
     const metros = Math.round(distancia * 4);
     const minutos = Math.max(1, Math.round(metros / 75));
     const destino = lugares.find((l) => l.id === hasta.value);
-    resultado.innerHTML = `<strong>${nombre(desde.value)} → ${nombre(hasta.value)}</strong><br>≈ ${metros} m · ${minutos} min caminando. Sigue la línea azul.<br><span>${destino?.descripcion ?? ""}</span>`;
+    resultado.innerHTML = `<strong>${nombre(desde.value)} → ${nombre(hasta.value)}</strong><br>≈ ${metros} m · ${minutos} min caminando. Sigue la línea azul. Modo: ${modo.options[modo.selectedIndex].text}.<br><span>${destino?.descripcion ?? ""}</span>`;
     const xs = puntos.map(([x]) => x);
     const ys = puntos.map(([, y]) => y);
     centrarEn(
@@ -222,7 +223,7 @@ function actualizar() {
       for (let i=1;i<puntos.length;i++) distancia += Math.hypot(puntos[i][0]-puntos[i-1][0], puntos[i][1]-puntos[i-1][1]);
       const metros = Math.round(distancia * 4);
       const minutos = Math.max(1, Math.round(metros / 75));
-      resultado.innerHTML = `<strong>${origen.nombre} → ${destino.nombre}</strong><br>≈ ${metros} m · ${minutos} min caminando. Sigue la línea azul.<br><span>${destino.descripcion}</span>`;
+      resultado.innerHTML = `<strong>${origen.nombre} → ${destino.nombre}</strong><br>≈ ${metros} m · ${minutos} min caminando. Sigue la línea azul. Modo: ${modo.options[modo.selectedIndex].text}.<br><span>${destino.descripcion}</span>`;
       centrarEn((x0+x1)/2,(y0+y1)/2,Math.max(86,Math.abs(x1-x0)*1.35));
     }
   }
@@ -253,6 +254,7 @@ async function iniciar() {
 }
 
 desde.addEventListener("change", actualizar);
+  modo.addEventListener("change", actualizar);
 hasta.addEventListener("change", actualizar);
 document.querySelector("#intercambiar").addEventListener("click", () => {
   [desde.value, hasta.value] = [hasta.value, desde.value];
