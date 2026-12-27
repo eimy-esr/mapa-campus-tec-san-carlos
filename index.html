@@ -4,48 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Mapa del Campus | TEC San Carlos</title>
-  <meta name="description" content="Mapa interactivo peatonal del Campus Tecnológico Local San Carlos del TEC.">
-  <link rel="stylesheet" href="styles.css">
+  <meta name="description" content="Mapa interactivo peatonal del Campus Tecnológico Local San Carlos del TEC. Elaborado por Eimy Salazar Rivas.">
 </head>
 <body>
-  <main id="app">
-    <section id="visor" aria-label="Mapa interactivo ilustrado del campus">
-      <svg id="mapa" role="img" aria-label="Mapa ilustrado del Campus Tecnológico Local San Carlos"></svg>
-    </section>
-
-    <header class="tarjeta buscador">
-      <h1>Mapa del Campus <span>TEC San Carlos</span></h1>
-      <label>
-        <span class="punto origen"></span>
-        <select id="desde" aria-label="Punto de partida"></select>
-      </label>
-      <button id="intercambiar" type="button" aria-label="Intercambiar origen y destino">⇅</button>
-      <label>
-        <span class="punto destino"></span>
-        <select id="hasta" aria-label="Destino"></select>
-      </label>
-      <label>
-        <span class="punto modo"></span>
-        <select id="modo" aria-label="Modo de ruta">
-          <option value="rapida">Ruta más rápida</option>
-          <option value="accesible">Accesible, sin gradas</option>
-          <option value="techada">Techada, por lluvia</option>
-          <option value="esencial">Solo lo esencial</option>
-        </select>
-      </label>
-    </header>
-
-    <nav class="controles" aria-label="Controles del mapa">
-      <button id="acercar" type="button" aria-label="Acercar mapa">+</button>
-      <button id="alejar" type="button" aria-label="Alejar mapa">−</button>
-      <button id="centrar" type="button" aria-label="Centrar mapa">◎</button>
-    </nav>
-
-    <section class="tarjeta resultado" aria-live="polite">
-      <p id="resultado"></p>
-      <p class="credito">Elaborado por Eimy Salazar Rivas · Arrastra, acerca y toca un edificio</p>
-    </section>
-  </main>
-  <script src="app.js"></script>
+  <div id="root"></div>
+  <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
