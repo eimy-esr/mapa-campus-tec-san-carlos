@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { encuadreInicial, letraPx, limitarCamara } from "./camara.js";
 import { AnimatePresence, motion } from "motion/react";
 import { LUGARES, ESENCIALES, rutaEntre, instrucciones } from "./data.js";
 
@@ -24,7 +25,27 @@ export default function App() {
   const [piso, setPiso] = useState(1);
   const [busqueda, setBusqueda] = useState("");
   const [ficha, setFicha] = useState(null);
-  const [camara, setCamara] = useState({ x: 50, y: 62, ancho: 104 });
+  const [pasosAbiertos, setPasosAbiertos] = useState(false);
+  const [vp, setVp] = useState(() => ({
+    anchoPx: window.innerWidth, altoPx: window.innerHeight,
+    dpr: window.devicePixelRatio || 1,
+  }));
+  const [camara, setCamara] = useState(() => encuadreInicial({
+    anchoPx: window.innerWidth, altoPx: window.innerHeight,
+    dpr: window.devicePixelRatio || 1,
+  }));
+  useEffect(() => {
+    const alCambiar = () => setVp({
+      anchoPx: window.innerWidth, altoPx: window.innerHeight,
+      dpr: window.devicePixelRatio || 1,
+    });
+    window.addEventListener("resize", alCambiar);
+    window.addEventListener("orientationchange", alCambiar);
+    return () => {
+      window.removeEventListener("resize", alCambiar);
+      window.removeEventListener("orientationchange", alCambiar);
+    };
+  }, []);
   const punteros = useRef(new Map());
   const pinza = useRef(0);
   const hojaY = useRef(null);
@@ -44,8 +65,8 @@ export default function App() {
   const visibles = LUGARES.filter((l) => {
     if (l.piso !== piso && l.prioridad > 1) return false;
     if (modo === "esencial" && !ESENCIALES.includes(l.id) && l.id !== desde && l.id !== hasta) return false;
-    if (camara.ancho > 78 && l.prioridad > 1) return false;
-    if (camara.ancho > 46 && l.prioridad > 2) return false;
+    if (camara.ancho > 72 && l.prioridad > 1) return false;
+    if (camara.ancho > 50 && l.prioridad > 2) return false;
     return true;
   });
 
@@ -57,7 +78,7 @@ export default function App() {
     : [];
 
   const zoom = (factor) =>
-    setCamara((c) => ({ ...c, ancho: Math.min(118, Math.max(24, c.ancho / factor)) }));
+    setCamara((c) => limitarCamara({ ...c, ancho: c.ancho / factor }));
 
   const enMapa = {
     onPointerDown(e) {
@@ -71,7 +92,7 @@ export default function App() {
       const rect = e.currentTarget.getBoundingClientRect();
       if (punteros.current.size === 1) {
         const upp = camara.ancho / rect.width;
-        setCamara((c) => ({
+        setCamara((c) => limitarCamara({
           ...c,
           x: c.x - (e.clientX - prev.x) * upp,
           y: c.y - (e.clientY - prev.y) * upp,
@@ -88,18 +109,19 @@ export default function App() {
     onWheel(e) { zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12); },
   };
 
-  const alto = camara.ancho * 1.42;
+  // viewBox con el aspecto real de la pantalla: sin recorte «slice» que
+  // en móvil escondía los lados y dejaba la letra en 6-10 px.
+  const alto = camara.ancho * vp.altoPx / vp.anchoPx;
   const viewBox = `${camara.x - camara.ancho / 2} ${camara.y - alto / 2} ${camara.ancho} ${alto}`;
-  // Letra en tamaño normal, proporcional al zoom (regla de Elizabeth):
-  // tamaño fijo en unidades del lienzo, con prioridad por nivel de zoom.
-  const letra = 1.55;
+  // Letra normal, proporcional al zoom, con piso legible según DPI/ancho.
+  const letra = letraPx(camara.ancho) * camara.ancho / vp.anchoPx;
 
   const abrirFicha = (lugar) => { setFicha(lugar); setArrastre(0); };
 
   return (
     <main className="app">
       <section className="visor" aria-label="Mapa interactivo del campus" {...enMapa}>
-        <svg viewBox={viewBox} preserveAspectRatio="xMidYMid slice" role="img"
+        <svg viewBox={viewBox} preserveAspectRatio="xMidYMid meet" role="img"
           aria-label="Mapa ilustrado del Campus Tecnológico Local San Carlos">
           {/* Calco del diseño original: fondo, bosque, vías, pasillos */}
           <rect x="-10" y="-6" width="120" height="155" fill="#cfe6c8" />
@@ -133,8 +155,8 @@ export default function App() {
           <text className="etiqueta" x="35" y="58" fontSize={letra}>Plaza TEC</text>
 
           {visibles.map((l) => {
-            const w = Math.max(4.2, (l.corto ?? l.nombre).length * .92);
-            const h = l.prioridad === 1 ? 4.4 : 3.2;
+            const w = Math.max(letra * 2.6, (l.corto ?? l.nombre).length * letra * .58 + letra * .7);
+            const h = letra * (l.prioridad === 1 ? 2.5 : 2.15);
             const sel = l.id === desde || l.id === hasta;
             return (
               <g key={l.id} className="edificio" tabIndex="0" role="button"
@@ -172,12 +194,12 @@ export default function App() {
         </svg>
 
         <div className="norte" aria-hidden="true">N ↑</div>
-        <div className="escala" aria-hidden="true"><span />≈ 100 m</div>
+        <div className="escala" aria-hidden="true"><span style={{ width: Math.round(13.7 * vp.anchoPx / camara.ancho) }} />≈ 100 m</div>
         <nav className="controles" aria-label="Controles del mapa">
           <button type="button" aria-label="Acercar mapa" onClick={() => zoom(1.35)}>+</button>
           <button type="button" aria-label="Alejar mapa" onClick={() => zoom(1 / 1.35)}>−</button>
           <button type="button" aria-label="Centrar mapa"
-            onClick={() => setCamara({ x: 50, y: 62, ancho: 104 })}>◎</button>
+            onClick={() => setCamara(encuadreInicial(vp))}>◎</button>
         </nav>
       </section>
 
@@ -238,20 +260,26 @@ export default function App() {
           <p>Elegí un destino distinto al punto de partida.</p>
         ) : ruta ? (
           <>
-            <p><strong>{lugarDesde.nombre} → {lugarHasta.nombre}</strong><br />
-              ≈ {ruta.metros} m · {ruta.minutos} min caminando · {MODOS.find(([v]) => v === modo)[1]}</p>
-            <ol className="pasos">
-              {pasos.map((paso, i) => <li key={i}>{paso}</li>)}
-            </ol>
+            <p className="resumen"><strong>{lugarDesde.nombre} → {lugarHasta.nombre}</strong>
+              <span>≈ {ruta.metros} m · {ruta.minutos} min · {MODOS.find(([v]) => v === modo)[1]}</span>
+              <button type="button" className="ver-pasos" aria-expanded={pasosAbiertos}
+                onClick={() => setPasosAbiertos(!pasosAbiertos)}>
+                {pasosAbiertos ? "Ocultar pasos" : "Ver pasos"}
+              </button></p>
+            {pasosAbiertos && (
+              <ol className="pasos">
+                {pasos.map((paso, i) => <li key={i}>{paso}</li>)}
+              </ol>
+            )}
           </>
         ) : <p>No se encontró ruta peatonal entre esos lugares.</p>}
-        <p className="credito">Elaborado por Eimy Salazar Rivas · Arrastra, acerca y toca un edificio</p>
-        <p className="leyenda">
+        {pasosAbiertos && <p className="leyenda">
           <span className="muestra carretera" /> Carretera
           <span className="muestra techado" /> Pasillo techado
           <span className="muestra acera" /> Acera
           <span className="muestra ruta" /> Tu ruta
-        </p>
+        </p>}
+        <p className="credito">Elaborado por Eimy Salazar Rivas</p>
       </motion.section>
 
       <AnimatePresence>
