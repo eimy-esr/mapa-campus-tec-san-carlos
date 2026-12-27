@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 const Recorrido3D = lazy(() => import("./Recorrido3D.jsx"));
-import { encuadreInicial, letraPx, limitarCamara } from "./camara.js";
+import { encuadreInicial, letraPx, limitarCamara, escalaModal } from "./camara.js";
+import { puntoEnRuta, girar360, limitarAltura, limitarInclinacion, ALTURA_DEFECTO } from "./camara3d.js";
 import { AnimatePresence, motion } from "motion/react";
 import { LUGARES, ESENCIALES, rutaEntre, instrucciones, esResidencia, AVISO_RESIDENCIAS } from "./data.js";
 
@@ -20,19 +21,22 @@ const COLOR = {
 const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 export default function App() {
-  const [desde, setDesde] = useState("enfermeria");
-  const [hasta, setHasta] = useState("arte-cultura");
+  const [desde, setDesde] = useState("");
+  const [hasta, setHasta] = useState("");
   const [modo, setModo] = useState("rapida");
   const [piso, setPiso] = useState(1);
   const [busqueda, setBusqueda] = useState("");
   const [ficha, setFicha] = useState(null);
   const [pasosAbiertos, setPasosAbiertos] = useState(false);
-  const [lobby, setLobby] = useState(true);
+  const [lobby, setLobby] = useState(false);
   const [ubicacion, setUbicacion] = useState("");
   const [guiado, setGuiado] = useState(false);
   const [giroscopio, setGiroscopio] = useState(false);
   const [progreso, setProgreso] = useState(0);
   const [giro, setGiro] = useState(0);
+  const [inclinacion, setInclinacion] = useState(0);
+  const [alturaCamara, setAlturaCamara] = useState(ALTURA_DEFECTO);
+  const baseGiroscopio = useRef(null);
   const [reproduciendo, setReproduciendo] = useState(false);
   const giroRef = useRef(null);
   const [vp, setVp] = useState(() => ({
@@ -62,9 +66,26 @@ export default function App() {
 
   useEffect(() => {
     if (!guiado || !giroscopio) return;
-    const alGirar = (e) => { if (e.alpha != null) setGiro(-e.alpha); };
+    baseGiroscopio.current = null;
+    const alGirar = (e) => {
+      if (e.alpha == null) return;
+      // Calibrado al encender: el celular no salta a un rumbo absoluto,
+      // girar el cuerpo gira la vista 360 desde donde estaba mirando.
+      if (!baseGiroscopio.current) {
+        baseGiroscopio.current = { alpha: e.alpha, beta: e.beta ?? 45, giro, inclinacion };
+        return;
+      }
+      const b = baseGiroscopio.current;
+      let dAlpha = e.alpha - b.alpha;
+      if (dAlpha > 180) dAlpha -= 360;
+      if (dAlpha < -180) dAlpha += 360;
+      setGiro(b.giro - dAlpha);
+      if (e.beta != null) setInclinacion(limitarInclinacion(b.inclinacion + (e.beta - b.beta) * 0.7));
+    };
     window.addEventListener("deviceorientation", alGirar);
     return () => window.removeEventListener("deviceorientation", alGirar);
+    // giro/inclinacion solo se leen para calibrar al encender.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [guiado, giroscopio]);
 
   useEffect(() => {
@@ -102,7 +123,7 @@ export default function App() {
   const lugarDesde = LUGARES.find((l) => l.id === desde);
   const lugarHasta = LUGARES.find((l) => l.id === hasta);
   const ruta = useMemo(
-    () => (desde === hasta ? null : rutaEntre(desde, hasta, modo)),
+    () => (!desde || !hasta || desde === hasta ? null : rutaEntre(desde, hasta, modo)),
     [desde, hasta, modo],
   );
   const pasos = useMemo(
@@ -113,7 +134,8 @@ export default function App() {
   const visibles = LUGARES.filter((l) => {
     if (l.piso !== piso && l.prioridad > 1) return false;
     if (modo === "esencial" && !ESENCIALES.includes(l.id) && l.id !== desde && l.id !== hasta) return false;
-    if (camara.ancho > 72 && l.prioridad > 1) return false;
+    if (camara.ancho > 88 && !(l.prioridad === 1 && ESENCIALES.includes(l.id))) return false;
+    if (camara.ancho > 70 && l.prioridad > 1) return false;
     if (camara.ancho > 50 && l.prioridad > 2) return false;
     return true;
   });
@@ -168,20 +190,13 @@ export default function App() {
 
   const puntoGuiado = (() => {
     if (!ruta) return null;
-    const pts = ruta.puntos;
-    const total = pts.length - 1;
-    const pos = progreso * total;
-    const i = Math.min(total - 1, Math.floor(pos));
-    const t = pos - i;
-    return {
-      x: pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t,
-      y: pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t,
-      paso: Math.min(pasos.length - 1, i + 1),
-    };
+    const p = puntoEnRuta(ruta.puntos, progreso);
+    return p && { ...p, paso: Math.min(pasos.length - 1, p.segmento + 1) };
   })();
+  const modal = escalaModal(vp);
 
   return (
-    <main className="app">
+    <main className={`app${modal.compacto ? " compacto" : ""}`} style={{ "--modal-fuente": `${modal.fuente}px`, "--modal-relleno": `${modal.relleno}px`, "--alto-lobby": modal.altoLobby, "--alto-hoja": modal.altoHoja }}>
       <section className="visor" aria-label="Mapa interactivo del campus" {...enMapa}>
         <svg viewBox={viewBox} preserveAspectRatio="xMidYMid meet" role="img"
           aria-label="Mapa ilustrado del Campus Tecnológico Local San Carlos">
@@ -217,8 +232,8 @@ export default function App() {
           <text className="etiqueta" x="35" y="58" fontSize={letra}>Plaza TEC</text>
 
           {visibles.map((l) => {
-            const w = Math.max(letra * 2.6, (l.corto ?? l.nombre).length * letra * .58 + letra * .7);
-            const h = letra * (l.prioridad === 1 ? 2.5 : 2.15);
+            const w = Math.min(17, Math.max(letra * 2.6, (l.corto ?? l.nombre).length * letra * .58 + letra * .7));
+            const h = Math.min(6.4, letra * (l.prioridad === 1 ? 2.5 : 2.15));
             const sel = l.id === desde || l.id === hasta;
             return (
               <g key={l.id} className="edificio" tabIndex="0" role="button"
@@ -241,6 +256,12 @@ export default function App() {
             );
           })}
 
+          {!desde && !hasta && (
+            <g aria-hidden="true">
+              <circle cx="70" cy="92" r="2.6" fill="none" stroke="#137547" strokeWidth=".55" />
+              <circle cx="70" cy="92" r=".8" fill="#137547" />
+            </g>
+          )}
           {ruta && (
             <g fill="none" strokeLinecap="round" strokeLinejoin="round">
               <polyline points={ruta.puntos.map((p) => p.join(",")).join(" ")}
@@ -266,6 +287,7 @@ export default function App() {
         </nav>
       </section>
 
+      {!lobby && !(guiado && ruta) && (<>
       <motion.header className="tarjeta buscador"
         initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
         transition={{ duration: .35, ease: [0.22, 1, 0.36, 1] }}>
@@ -287,6 +309,7 @@ export default function App() {
         <div className="fila-ruta">
           <label><span className="punto origen" />
             <select aria-label="Punto de partida" value={desde} onChange={(e) => setDesde(e.target.value)}>
+              <option value="">Punto de partida</option>
               {LUGARES.map((l) => <option key={l.id} value={l.id}>{l.nombre}</option>)}
             </select>
           </label>
@@ -294,10 +317,12 @@ export default function App() {
             onClick={() => { setDesde(hasta); setHasta(desde); }}>⇅</button>
           <label><span className="punto destino" />
             <select aria-label="Destino" value={hasta} onChange={(e) => setHasta(e.target.value)}>
+              <option value="">Destino</option>
               {LUGARES.map((l) => <option key={l.id} value={l.id}>{l.nombre}</option>)}
             </select>
           </label>
         </div>
+        {desde && hasta && (<>
         <div className="modos" role="radiogroup" aria-label="Modo de ruta">
           {MODOS.map(([valor, texto]) => (
             <button key={valor} type="button" role="radio" aria-checked={modo === valor}
@@ -314,12 +339,17 @@ export default function App() {
             </button>
           ))}
         </div>
+        </>)}
       </motion.header>
 
       <motion.section className="tarjeta resultado" aria-live="polite"
         initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
         transition={{ duration: .35, delay: .07, ease: [0.22, 1, 0.36, 1] }}>
-        {desde === hasta ? (
+        {!desde || !hasta ? (
+          <p className="resumen"><strong>Panorama del campus</strong>
+            <span>Desde la entrada principal, sin ubicación elegida.</span>
+            <button type="button" className="ver-pasos" onClick={() => setLobby(true)}>Ubicación y destino</button></p>
+        ) : desde === hasta ? (
           <p>Elegí un destino distinto al punto de partida.</p>
         ) : ruta ? (
           <>
@@ -345,7 +375,7 @@ export default function App() {
         </p>}
         <p className="credito">Elaborado por Eimy Salazar Rivas</p>
       </motion.section>
-
+      </>)}
 
       {lobby && (
         <motion.section className="lobby" role="dialog" aria-label="Inicio del mapa"
@@ -359,11 +389,13 @@ export default function App() {
           {ubicacion && <p className="lobby-nota">{ubicacion}</p>}
           <select aria-label="Punto de partida" value={desde}
             onChange={(e) => setDesde(e.target.value)}>
+            <option value="">Elegí tu punto de partida</option>
             {LUGARES.map((l) => <option key={l.id} value={l.id}>{l.nombre}</option>)}
           </select>
           <p className="lobby-paso">2 · ¿A dónde vas?</p>
           <select aria-label="Destino" value={hasta}
             onChange={(e) => setHasta(e.target.value)}>
+            <option value="">Elegí tu destino</option>
             {LUGARES.map((l) => <option key={l.id} value={l.id}>{l.nombre}</option>)}
           </select>
           {ruta?.pasaResidencias && <p className="aviso-residencias">{AVISO_RESIDENCIAS}</p>}
@@ -373,11 +405,11 @@ export default function App() {
             Recorrido guiado 3D
           </label>
           <div className="acciones">
-            <button type="button" className="primario"
-              onClick={() => { setLobby(false); setProgreso(0); }}>
+            <button type="button" className="primario" disabled={!desde || !hasta || desde === hasta}
+              onClick={() => { setLobby(false); setProgreso(0); setGiro(0); setInclinacion(0); }}>
               {guiado ? "Empezar recorrido" : "Ver ruta en el mapa"}
             </button>
-            <button type="button" onClick={() => setLobby(false)}>Solo explorar</button>
+            <button type="button" onClick={() => { setLobby(false); setCamara(encuadreInicial(vp)); }}>Solo explorar</button>
           </div>
           <p className="credito">Elaborado por Eimy Salazar Rivas</p>
         </motion.section>
@@ -386,26 +418,43 @@ export default function App() {
       {!lobby && guiado && ruta && puntoGuiado && (
         <section className="recorrido" aria-label="Recorrido guiado 3D">
           <div className="escena"
-            onPointerDown={(e) => { giroRef.current = e.clientX; }}
+            onPointerDown={(e) => {
+              e.currentTarget.setPointerCapture(e.pointerId);
+              giroRef.current = { x: e.clientX, y: e.clientY };
+            }}
             onPointerMove={(e) => {
-              if (giroRef.current == null || giroscopio) return;
-              setGiro((g) => g + (e.clientX - giroRef.current) * 0.6);
-              giroRef.current = e.clientX;
+              if (!giroRef.current || giroscopio) return;
+              // Giro 360 real, sin tope: arrastrar da la vuelta completa;
+              // vertical inclina la mirada como al mover la cabeza.
+              setGiro((g) => girar360(g, (e.clientX - giroRef.current.x) * 0.45));
+              setInclinacion((v) => limitarInclinacion(v - (e.clientY - giroRef.current.y) * 0.3));
+              giroRef.current = { x: e.clientX, y: e.clientY };
             }}
             onPointerUp={() => { giroRef.current = null; }}
             onPointerCancel={() => { giroRef.current = null; }}>
             <Suspense fallback={<p className="escena-cargando">Cargando el campus 3D…</p>}>
-              <Recorrido3D ruta={ruta} punto={puntoGuiado} giro={giro} />
+              <Recorrido3D ruta={ruta} punto={puntoGuiado} giro={giro} inclinacion={inclinacion} altura={alturaCamara} />
             </Suspense>
             <p className="escena-ayuda">
-              {giroscopio ? "Girá el celular para mirar alrededor"
-                : "Arrastrá para girar 360°"}
+              {giroscopio ? "Girá el celular para mirar alrededor, como en la calle"
+                : "Arrastrá para mirar alrededor 360°"}
             </p>
           </div>
           <p className="recorrido-paso">{pasos[puntoGuiado.paso]}</p>
           <input type="range" min="0" max="1" step="0.01" value={progreso}
             aria-label="Avance del recorrido"
             onChange={(e) => setProgreso(Number(e.target.value))} />
+          <div className="altura-camara">
+            <span>Altura de la cámara</span>
+            <button type="button" aria-label="Bajar altura de la cámara"
+              onClick={() => setAlturaCamara((a) => limitarAltura(a - 0.2))}>−</button>
+            <input type="range" min="0.6" max="2.6" step="0.1" value={alturaCamara}
+              aria-label="Altura de la cámara 3D"
+              onChange={(e) => setAlturaCamara(limitarAltura(Number(e.target.value)))} />
+            <button type="button" aria-label="Subir altura de la cámara"
+              onClick={() => setAlturaCamara((a) => limitarAltura(a + 0.2))}>+</button>
+            <strong>{alturaCamara <= 0.9 ? "Baja" : alturaCamara >= 2.1 ? "Alta" : "Persona"}</strong>
+          </div>
           <div className="acciones">
             <button type="button" className="primario"
               onClick={() => setReproduciendo(!reproduciendo)}>

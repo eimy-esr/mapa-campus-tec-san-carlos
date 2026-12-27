@@ -50,3 +50,33 @@ lobby. Pixel ratio limitado a 2 para rendimiento móvil.
   carga/error.
 - review-animations / improve-animations: revisión final de la pasada;
   el pseudo-3D plano era el punto débil y quedó reemplazado por 3D sólido.
+
+## Cámara a nivel de calle (ajuste de Abraham)
+
+El primer visor iba detrás y encima del punto (10 u atrás, 6 u de alto):
+se quedaba flotando sobre las casas y el giro no era 360 real. Ahora:
+
+- Ojos sobre el sendero, a altura de persona (1.4 u; puerta 1.7 u, techos
+  2.3-3.4 u), mirando hacia adelante según el rumbo del tramo, suavizado
+  entre tramos. La posición avanza por longitud de arco sobre el grafo
+  peatonal, recortada para no nacer dentro del edificio de origen/destino.
+- Giro 360 sin tope arrastrando (horizontal) e inclinación de mirada
+  (vertical, ±55°); giroscopio calibrado al encender para no saltar a un
+  rumbo absoluto. Modo on/off como antes.
+- Control de altura de cámara: botones −/+ y deslizador, 0.6-2.6 u
+  (Baja / Persona / Alta), sin salir al cielo.
+- Ruta como cinta plana sobre el suelo (blanco + azul) y poste de destino,
+  legibles caminando. Árboles dispersos fuera de senderos y copas más
+  altas para no tapar la vista de calle; modelo regenerado con Sculta en
+  el prebuild (200 árboles, 421 instancias, watertight).
+- Lógica pura en `src/camara3d.js`, probada por `scripts/validar-calle.mjs`.
+
+## Panorama inicial y modales por DPI
+
+- El mapa plano abre en panorama completo (x -2..102, y 2..102 dentro del
+  encuadre en todos los tamaños probados), sin ubicación elegida y con la
+  entrada principal como inicio en la mitad inferior en móvil. Etiquetas
+  solo esenciales en panorama, letra ~11 px que crece al acercar.
+- Lobby ubicación → destino se abre desde «Ubicación y destino» o ⌂, con
+  selects vacíos; modales compactos según ancho/DPI (`escalaModal`):
+  fuente 13.5-15 px, lobby ≤44-52 dvh, hoja ≤42-48 dvh.
