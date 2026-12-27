@@ -11,23 +11,23 @@ let rutasEjemplo = [];
 let camara = { x: 41, y: 73, ancho: 42 };
 
 const edificios = {
-  enfermeria: { w: 4.6, h: 2.2, color: "#ffd6dd", corto: "Enfermería" },
-  biblioteca: { w: 6.5, h: 3.2, color: "#d7e3ff", corto: "Biblioteca" },
-  comedor: { w: 5.8, h: 5.2, color: "#ffe1c7", corto: "Comedor" },
-  "admision-registro": { w: 4.6, h: 2.2, color: "#ffeef2", corto: "Admisión" },
-  tesoreria: { w: 4.6, h: 2.2, color: "#fff3bf", corto: "Tesorería" },
+  enfermeria: { w: 3.4, h: 1.9, color: "#ffd6dd", corto: "Enfermería" },
+  biblioteca: { w: 5.6, h: 2.8, color: "#d7e3ff", corto: "Biblioteca" },
+  comedor: { w: 4.4, h: 5.4, color: "#ffe1c7", corto: "Comedor" },
+  "admision-registro": { w: 3.4, h: 1.9, color: "#ffeef2", corto: "Admisión" },
+  tesoreria: { w: 3.4, h: 1.9, color: "#fff3bf", corto: "Tesorería" },
   computacion: { w: 6, h: 2.8, color: "#d3f4ff", corto: "Computación" },
-  electronica: { w: 6, h: 3, color: "#d8f7ee", corto: "Electrónica" },
+  electronica: { w: 5.2, h: 2.8, color: "#d8f7ee", corto: "Electrónica" },
   "idiomas-sociales": { w: 7, h: 2.6, color: "#e4f7d0", corto: "Idiomas" },
   "arte-cultura": { w: 5.4, h: 3.4, color: "#fff0a6", corto: "Culturales" },
-  gimnasio: { w: 6.4, h: 5, color: "#dbe4ff", corto: "Gimnasio" },
+  gimnasio: { w: 5.4, h: 4.6, color: "#dbe4ff", corto: "Gimnasio" },
   residencias: { w: 8, h: 6, color: "#c9f2ff", corto: "Residencias" },
   "entrada-principal": { w: 4.4, h: 2.4, color: "#e9ecef", corto: "Entrada" },
   "sala-247": { w: 3.6, h: 2.4, color: "#ffd6dd", corto: "Sala 24/7" },
-  devesa: { w: 5.4, h: 2.4, color: "#d3f9d8", corto: "DEVESA" },
+  devesa: { w: 4.6, h: 2, color: "#d3f9d8", corto: "DEVESA" },
   jacaranda: { w: 5.4, h: 2.6, color: "#f3d9fa", corto: "Jacaranda" },
-  ctec: { w: 8.5, h: 4.2, color: "#cfe4ff", corto: "CTEC" },
-  "parqueo-bola": { w: 4.8, h: 2.4, color: "#e9ecef", corto: "Parqueo Bola" },
+  ctec: { w: 7.6, h: 3.6, color: "#cfe4ff", corto: "CTEC" },
+  "parqueo-bola": { w: 3.8, h: 1.9, color: "#e9ecef", corto: "Parqueo Bola" },
 };
 
 function aplicarCamara() {
@@ -63,11 +63,12 @@ function dibujarMapa() {
       const e = edificios[lugar.id];
       const seleccionado =
         lugar.id === desde.value || lugar.id === hasta.value ? " seleccionado" : "";
+      const etiquetaX = { enfermeria: 4.2, tesoreria: 4.2, "admision-registro": 4.2, devesa: 4.6, "parqueo-bola": 4.4, biblioteca: 0, "sala-247": -1 }[lugar.id] ?? 0;
       return `
         <g class="edificio${seleccionado}" data-id="${lugar.id}">
           <rect x="${x - e.w / 2 + .55}" y="${y - e.h / 2 + .65}" width="${e.w}" height="${e.h}" rx=".7" fill="#9fb3a8" opacity=".55"/>
           <rect class="techo" x="${x - e.w / 2}" y="${y - e.h / 2}" width="${e.w}" height="${e.h}" rx=".7" fill="${e.color}" stroke="#fff" stroke-width=".28"/>
-          <text class="etiqueta" x="${x}" y="${y + e.h / 2 + 1.9}">${e.corto}</text>
+          <text class="etiqueta" x="${x + etiquetaX}" y="${y + .55}">${e.corto}</text>
         </g>`;
     })
     .join("");
@@ -100,6 +101,28 @@ function dibujarMapa() {
     </g>
     <text class="etiqueta" x="59.5" y="88.8">Parqueo</text>
 
+    <g stroke="#fff" stroke-width=".22">
+      <rect x="50.8" y="69" width="4.8" height="1.8" rx=".35" fill="#e7c6a5"/>
+      <rect x="50.8" y="71" width="3.4" height="1.7" rx=".35" fill="#d0bfff"/>
+      <rect x="42.8" y="68.8" width="2.2" height="2.8" rx=".35" fill="#ffe8a3"/>
+      <rect x="45.2" y="72.2" width="2.4" height="6.4" rx=".35" fill="#f3d9fa"/>
+      <rect x="39.8" y="77" width="2.2" height="6.8" rx=".35" fill="#d3f9d8"/>
+      <rect x="42.2" y="77.2" width="3.2" height="2.6" rx=".35" fill="#e6fcf5"/>
+      <rect x="42.4" y="86.8" width="3" height="2" rx=".35" fill="#dbe4ff"/>
+    </g>
+    <g fill="#fff" opacity=".92">
+      ${[0,1,2,3].map(i=>`<rect x="${47.8+i*.75}" y="67.55" width=".42" height="1.3" rx=".12"/>`).join("")}
+      ${[0,1,2,3].map(i=>`<rect x="${54.6+i*.75}" y="67.55" width=".42" height="1.3" rx=".12"/>`).join("")}
+      ${Array.from({length:9},(_,i)=>`<rect x="${52.6+i*1.55}" y="87.05" width=".18" height="1.15"/>`).join("")}
+      ${Array.from({length:9},(_,i)=>`<rect x="${52.6+i*1.55}" y="88.75" width=".18" height="1.15"/>`).join("")}
+    </g>
+    <g fill="#74c69d">
+      <circle cx="44.8" cy="70.2" r=".85"/><circle cx="58" cy="70" r=".8"/>
+      <circle cx="40" cy="82" r=".75"/><circle cx="63" cy="82.5" r=".8"/>
+      <circle cx="36" cy="72" r=".8"/><circle cx="66" cy="66" r=".75"/>
+    </g>
+    <circle cx="54.2" cy="77.2" r=".62" fill="#adb5bd" stroke="#fff" stroke-width=".25"/>
+    <text class="etiqueta" x="54.2" y="75.9">Bola</text>
     ${bloques}
     <g id="capaRuta"></g>`;
 
@@ -143,7 +166,7 @@ function actualizar() {
     centrarEn(
       (Math.min(...xs) + Math.max(...xs)) / 2,
       (Math.min(...ys) + Math.max(...ys)) / 2,
-      Math.max(34, (Math.max(...xs) - Math.min(...xs)) * 1.7),
+      Math.max(30, (Math.max(...xs) - Math.min(...xs)) * 1.55),
     );
   } else {
     resultado.textContent =

@@ -8,7 +8,7 @@
       "id": "enfermeria",
       "nombre": "Enfermería",
       "coords": [
-        51.5,
+        52,
         77.2
       ]
     },
@@ -20,8 +20,8 @@
       "id": "biblioteca",
       "nombre": "Biblioteca",
       "coords": [
-        45,
-        83.6
+        45.5,
+        84
       ]
     },
     {
@@ -32,7 +32,7 @@
       "id": "comedor",
       "nombre": "Comedor",
       "coords": [
-        49,
+        48.2,
         72
       ]
     },
@@ -44,7 +44,7 @@
       "id": "admision-registro",
       "nombre": "Admisión y Registro",
       "coords": [
-        51.5,
+        52,
         79.3
       ]
     },
@@ -56,7 +56,7 @@
       "id": "tesoreria",
       "nombre": "Tesorería",
       "coords": [
-        51.5,
+        52,
         73.8
       ]
     },
@@ -87,7 +87,7 @@
       "id": "electronica",
       "nombre": "Escuela de Electrónica",
       "coords": [
-        43,
+        42.5,
         75
       ]
     },
@@ -141,8 +141,8 @@
       "id": "gimnasio",
       "nombre": "Gimnasio",
       "coords": [
-        40,
-        64.8
+        39,
+        65
       ]
     },
     {
@@ -190,7 +190,7 @@
       "id": "devesa",
       "nombre": "DEVESA",
       "coords": [
-        51,
+        52,
         80.8
       ]
     },
@@ -212,8 +212,8 @@
       "id": "ctec",
       "nombre": "CTEC",
       "coords": [
-        57,
-        84
+        58,
+        85
       ]
     },
     {
@@ -226,7 +226,7 @@
       "nombre": "El Parqueo de la Bola",
       "nota": "Salida/entrada del parqueo adornada con una bola precolombina, junto al edificio de Tesorería, Proveeduría, FUNDATEC, Servicios Generales, Enfermería y Admisión y Registro.",
       "coords": [
-        53.5,
+        54.8,
         77.2
       ]
     }
