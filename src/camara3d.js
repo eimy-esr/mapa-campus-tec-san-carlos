@@ -74,3 +74,24 @@ export function diferenciaAngular(desde, hasta) {
   if (d < -180) d += 360;
   return d;
 }
+
+// Zoom 3D por pinza/rueda: campo de visión topado, nunca zoom infinito
+// ni atrapado. Pinza abierta acerca (FOV menor), cerrada aleja.
+export const FOV_DEFECTO = 68;
+export const FOV_MIN = 42;
+export const FOV_MAX = 82;
+export const limitarFov = (f) => clamp(Number.isFinite(f) ? f : FOV_DEFECTO, FOV_MIN, FOV_MAX);
+export function zoomPinza(fov, distanciaAnterior, distanciaNueva) {
+  if (!(distanciaAnterior > 8) || !(distanciaNueva > 8)) return limitarFov(fov);
+  const factor = clamp(distanciaNueva / distanciaAnterior, 0.82, 1.22);
+  return limitarFov(fov / factor);
+}
+// Giro siempre en -180..180: arrastrar vueltas no acumula números enormes
+// ni deja la vista en un estado irrecuperable.
+export function normalizarGiro(g) {
+  if (!Number.isFinite(g)) return 0;
+  return ((g + 540) % 360) - 180;
+}
+// Factor de zoom del mapa plano topado por evento: una pinza que nace con
+// los dedos juntos no dispara un zoom al máximo de un solo movimiento.
+export const factorZoomSeguro = (f) => clamp(Number.isFinite(f) ? f : 1, 0.8, 1.25);

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import { puntosCalle, diferenciaAngular, limitarAltura } from "./camara3d.js";
+import { puntosCalle, diferenciaAngular, limitarAltura, limitarFov, FOV_DEFECTO } from "./camara3d.js";
 
 // Lienzo del calco (x 0-100, y sur abajo) -> mundo GLB de Sculta.
 // En el GLB, Sculta exporta Y arriba y el norte del calco hacia -Z.
@@ -34,21 +34,23 @@ function cintaRuta(puntos, ancho, alto, color) {
   }));
 }
 
-export default function Recorrido3D({ ruta, punto, giro, inclinacion = 0, altura = 1.4 }) {
+export default function Recorrido3D({ ruta, punto, giro, inclinacion = 0, altura = 1.4, fov = FOV_DEFECTO, onSalir, onReintentar }) {
   const caja = useRef(null);
   const estado = useRef({});
   const [error, setError] = useState(false);
-  estado.current = { ruta, punto, giro, inclinacion, altura };
+  estado.current = { ruta, punto, giro, inclinacion, altura, fov };
 
   useEffect(() => {
     const el = caja.current;
     const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    // Tope de densidad: en celulares modestos, DPR 2+ con antialias es la
+    // receta para que el GPU pierda el contexto WebGL a los segundos.
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
     el.appendChild(renderer.domElement);
     const escena = new THREE.Scene();
     escena.background = new THREE.Color(0xbfdff2);
     escena.fog = new THREE.Fog(0xbfdff2, 45, 150);
-    const camara = new THREE.PerspectiveCamera(68, 1, 0.08, 320);
+    const camara = new THREE.PerspectiveCamera(FOV_DEFECTO, 1, 0.15, 320);
     escena.add(new THREE.HemisphereLight(0xffffff, 0x7a9a6a, 1.2));
     const sol = new THREE.DirectionalLight(0xfff2dd, 1.7);
     sol.position.set(35, 55, -25);
@@ -56,10 +58,15 @@ export default function Recorrido3D({ ruta, punto, giro, inclinacion = 0, altura
 
     let grupoRuta = null, destino = null, rutaDibujada = null;
     let rumboSuave = null;
+    let cancelado = false;
+    // Contexto WebGL perdido (memoria/GPU): sin esto el canvas queda
+    // transparente sobre el fondo verde y parece un crash sin salida.
+    const alPerderContexto = (e) => { e.preventDefault(); setError(true); };
+    renderer.domElement.addEventListener("webglcontextlost", alPerderContexto);
     new GLTFLoader().load("/campus.glb",
-      (gltf) => escena.add(gltf.scene),
+      (gltf) => { if (!cancelado) escena.add(gltf.scene); },
       undefined,
-      () => setError(true));
+      () => { if (!cancelado) setError(true); });
 
     const redimensionar = () => {
       const { clientWidth: w, clientHeight: h } = el;
@@ -72,10 +79,16 @@ export default function Recorrido3D({ ruta, punto, giro, inclinacion = 0, altura
     observador.observe(el);
 
     let vivo = true;
+    let cuadro = 0;
     const animar = () => {
       if (!vivo) return;
-      requestAnimationFrame(animar);
-      const { ruta: r, punto: p, giro: g, inclinacion: inc, altura: alt } = estado.current;
+      cuadro = requestAnimationFrame(animar);
+      const { ruta: r, punto: p, giro: g, inclinacion: inc, altura: alt, fov: f } = estado.current;
+      const fovSeguro = limitarFov(f);
+      if (Math.abs(camara.fov - fovSeguro) > 0.01) {
+        camara.fov = fovSeguro;
+        camara.updateProjectionMatrix();
+      }
       if (r && r !== rutaDibujada) {
         rutaDibujada = r;
         rumboSuave = null;
@@ -127,18 +140,45 @@ export default function Recorrido3D({ ruta, punto, giro, inclinacion = 0, altura
     animar();
     return () => {
       vivo = false;
+      cancelado = true;
+      cancelAnimationFrame(cuadro);
       observador.disconnect();
+      renderer.domElement.removeEventListener("webglcontextlost", alPerderContexto);
+      // Liberar GPU de verdad al salir: entrar/salir varias veces sin
+      // esto agota contextos WebGL y el siguiente intento nace en verde.
+      escena.traverse((o) => {
+        o.geometry?.dispose?.();
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        mats.forEach((m) => {
+          if (!m) return;
+          Object.values(m).forEach((v) => v?.isTexture && v.dispose());
+          m.dispose?.();
+        });
+      });
       renderer.dispose();
-      el.removeChild(renderer.domElement);
+      renderer.forceContextLoss?.();
+      if (renderer.domElement.parentNode === el) el.removeChild(renderer.domElement);
     };
   }, []);
 
   return (
     <div className="escena-3d" ref={caja} role="img"
       aria-label="Recorrido 3D a nivel de calle del campus construido con Sculta">
-      {error && <p className="escena-error">
-        No se pudo cargar el modelo 3D. Revisá tu conexión e intentá de nuevo.
-      </p>}
+      {error && (
+        <div className="escena-error" role="alert">
+          <p>El recorrido 3D se detuvo en este celular. El mapa plano sigue disponible.</p>
+          <div className="acciones">
+            <button type="button" className="primario"
+              onPointerDown={(e) => e.stopPropagation()} onClick={onSalir}>
+              Volver al mapa plano
+            </button>
+            <button type="button"
+              onPointerDown={(e) => e.stopPropagation()} onClick={onReintentar}>
+              Reintentar el 3D
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -2,7 +2,7 @@
 html, body, #root { height: 100%; margin: 0; }
 body {
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: #17301f; background: #cfe6c8; font-size: 17px;
+  color: #17301f; background: #cfe6c8; font-size: 17px; overscroll-behavior: none;
 }
 .app { position: relative; height: 100dvh; overflow: hidden; }
 .visor { position: absolute; inset: 0; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
@@ -151,7 +151,7 @@ body {
 }
 .escena {
   position: relative; height: 42dvh; min-height: 240px; overflow: hidden;
-  border-radius: 14px; background: #cfe6c8;
+  border-radius: 14px; background: #bfdff2;
   touch-action: none; cursor: grab;
 }
 .escena-3d { position: absolute; inset: 0; }
@@ -206,3 +206,18 @@ body {
 }
 .altura-camara input[type="range"] { min-height: 32px; }
 .recorrido-paso { font-size: 15.5px; margin: 8px 0 4px; }
+
+/* Salida del 3D siempre visible sobre la escena, aunque la vista se
+   acerque o el panel quede abajo: nunca atrapado en el recorrido. */
+.salir-3d, .restablecer-3d {
+  position: absolute; top: 8px; z-index: 20; min-height: 42px;
+  padding: 8px 12px; border-radius: 999px; border: 0; font-size: 14px;
+  font-weight: 750; background: rgba(255,255,255,.96); color: #17301f;
+  box-shadow: 0 4px 16px rgba(23,48,31,.3); touch-action: manipulation;
+}
+.salir-3d { right: 8px; }
+.restablecer-3d { left: 8px; }
+.escena-error { background: rgba(255,255,255,.96); z-index: 15; }
+.escena-error .acciones { justify-content: center; }
+.recorrido { touch-action: pan-y; }
+button { touch-action: manipulation; }
