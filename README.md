@@ -13,7 +13,7 @@ con distancia y tiempo estimado de caminata.
 ## Estado
 
 MVP en construcción sobre el mapa base elaborado en Canva
-(`public/mapa-campus.png`).
+(`mapa-campus.png`).
 
 Lugares del prototipo: Enfermería, Biblioteca, Comedor, Admisión y Registro,
 Tesorería, FEITEC, Computación, Electrónica, Agronomía, Administración de
