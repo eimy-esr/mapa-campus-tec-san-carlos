@@ -191,8 +191,12 @@ function actualizar() {
       <polyline points="${coords}" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
       <circle cx="${x0}" cy="${y0}" r="1.9" fill="#fff" stroke="#137547" stroke-width=".55"/>
       <circle cx="${x1}" cy="${y1}" r="1.9" fill="#fff" stroke="#e11d48" stroke-width=".55"/>`;
-    resultado.textContent =
-      `${nombre(desde.value)} → ${nombre(hasta.value)}. Sigue la línea azul.`;
+    let distancia = 0;
+    for (let i=1;i<puntos.length;i++) distancia += Math.hypot(puntos[i][0]-puntos[i-1][0], puntos[i][1]-puntos[i-1][1]);
+    const metros = Math.round(distancia * 4);
+    const minutos = Math.max(1, Math.round(metros / 75));
+    const destino = lugares.find((l) => l.id === hasta.value);
+    resultado.innerHTML = `<strong>${nombre(desde.value)} → ${nombre(hasta.value)}</strong><br>≈ ${metros} m · ${minutos} min caminando. Sigue la línea azul.<br><span>${destino?.descripcion ?? ""}</span>`;
     const xs = puntos.map(([x]) => x);
     const ys = puntos.map(([, y]) => y);
     centrarEn(
@@ -201,8 +205,25 @@ function actualizar() {
       Math.max(86, (Math.max(...xs) - Math.min(...xs)) * 1.35),
     );
   } else {
-    resultado.textContent =
-      `${nombre(desde.value)} → ${nombre(hasta.value)}: esta ruta aún no está digitalizada.`;
+    const origen = lugares.find((l) => l.id === desde.value);
+    const destino = lugares.find((l) => l.id === hasta.value);
+    if (origen?.coords && destino?.coords) {
+      const [x0, y0] = origen.coords;
+      const [x1, y1] = destino.coords;
+      const puntos = [[x0,y0],[x0,65],[x1,65],[x1,y1]];
+      const coords = puntos.map(([x,y])=>`${x},${y}`).join(" ");
+      mapa.querySelector("#capaRuta").innerHTML = `
+        <polyline points="${coords}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="${coords}" fill="none" stroke="#2563eb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="${x0}" cy="${y0}" r="1.9" fill="#fff" stroke="#137547" stroke-width=".55"/>
+        <circle cx="${x1}" cy="${y1}" r="1.9" fill="#fff" stroke="#e11d48" stroke-width=".55"/>`;
+      let distancia = 0;
+      for (let i=1;i<puntos.length;i++) distancia += Math.hypot(puntos[i][0]-puntos[i-1][0], puntos[i][1]-puntos[i-1][1]);
+      const metros = Math.round(distancia * 4);
+      const minutos = Math.max(1, Math.round(metros / 75));
+      resultado.innerHTML = `<strong>${origen.nombre} → ${destino.nombre}</strong><br>≈ ${metros} m · ${minutos} min caminando. Sigue la línea azul.<br><span>${destino.descripcion}</span>`;
+      centrarEn((x0+x1)/2,(y0+y1)/2,Math.max(86,Math.abs(x1-x0)*1.35));
+    }
   }
 }
 
