@@ -64,12 +64,13 @@ function dibujarMapa() {
       const e = edificios[lugar.id];
       const seleccionado =
         lugar.id === desde.value || lugar.id === hasta.value ? " seleccionado" : "";
-      const etiquetaX = { enfermeria: 7, tesoreria: 7, "admision-registro": 7, devesa: 7.5, "parqueo-bola": 7.5, biblioteca: 0, "sala-247": -1 }[lugar.id] ?? 0;
+      const etiquetaX = { enfermeria: -10, tesoreria: 11, "admision-registro": -10, devesa: 11, "parqueo-bola": 13, biblioteca: 0, "sala-247": -4, comedor: -9 }[lugar.id] ?? 0;
+      const etiquetaY = { tesoreria: -2, devesa: 3, "parqueo-bola": 5, biblioteca: -3, "sala-247": 4 }[lugar.id] ?? .55;
       return `
         <g class="edificio${seleccionado}" data-id="${lugar.id}">
           <rect x="${x - e.w*1.35/2 + .8}" y="${y - e.h*1.35/2 + .9}" width="${e.w*1.35}" height="${e.h*1.35}" rx=".7" fill="#9fb3a8" opacity=".55"/>
           <rect class="techo" x="${x - e.w*1.35/2}" y="${y - e.h*1.35/2}" width="${e.w*1.35}" height="${e.h*1.35}" rx=".7" fill="${e.color}" stroke="#fff" stroke-width=".28"/>
-          <text class="etiqueta" x="${x + etiquetaX}" y="${y + .55}">${e.corto}</text>
+          <text class="etiqueta" x="${x + etiquetaX}" y="${y + etiquetaY}">${e.corto}</text>
         </g>`;
     })
     .join("");
@@ -123,7 +124,7 @@ function dibujarMapa() {
       <circle cx="5.2" cy="75.2" r=".8"/><circle cx="101.2" cy="59.6" r=".75"/>
     </g>
     <circle cx="63.44" cy="88.73" r=".62" fill="#adb5bd" stroke="#fff" stroke-width=".25"/>
-    <text class="etiqueta" x="63.44" y="85.35">Bola</text>
+    
     ${bloques}
     <g fill="none" stroke="#fff" stroke-width=".45" opacity=".85">
       <path d="M40 68 H49 M40 75 H49 M44 68 V82"/>
