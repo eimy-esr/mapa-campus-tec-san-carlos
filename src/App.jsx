@@ -1,5 +1,6 @@
 import { Component, Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 const Recorrido3D = lazy(() => import("./Recorrido3D.jsx"));
+import MapaPlano from "./MapaPlano.jsx";
 import { encuadreInicial, letraPx, limitarCamara, escalaModal } from "./camara.js";
 import { puntoEnRuta, girar360, limitarAltura, limitarInclinacion, ALTURA_DEFECTO, FOV_DEFECTO, limitarFov, zoomPinza, normalizarGiro, factorZoomSeguro } from "./camara3d.js";
 import { AnimatePresence, motion } from "motion/react";
@@ -11,12 +12,6 @@ const MODOS = [
   ["techada", "Techada, por lluvia"],
   ["esencial", "Solo lo esencial"],
 ];
-
-const COLOR = {
-  academico: "#bcd7ff", administrativo: "#ffd9e2", cultura: "#fff0a6",
-  deporte: "#c3e8c8", residencias: "#a8e2f5", servicios: "#e6e2d3",
-  salud: "#ffc9c9", produccion: "#d8e6b8", naturaleza: "#9fd3a8", exterior: "#d9d9d9",
-};
 
 const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
@@ -255,80 +250,10 @@ export default function App() {
       <section className="visor" aria-label="Mapa interactivo del campus" {...enMapa}>
         <svg viewBox={viewBox} preserveAspectRatio="xMidYMid meet" role="img"
           aria-label="Mapa ilustrado del Campus Tecnológico Local San Carlos">
-          {/* Calco del diseño original: fondo, bosque, vías, pasillos */}
-          <rect x="-10" y="-6" width="120" height="155" fill="#cfe6c8" />
-          <g fill="#7fb98a">
-            <circle cx="86" cy="16" r="17" /><circle cx="94" cy="34" r="19" />
-            <circle cx="84" cy="50" r="17" /><circle cx="92" cy="66" r="14" />
-            <circle cx="78" cy="60" r="11" /><circle cx="76" cy="30" r="12" />
-          </g>
-          <text className="etiqueta grande" x="85" y="42" fontSize={letra * 1.5}>Bosque ECOTEC</text>
-          <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-            {/* Carreteras del diseño original */}
-            <path d="M58 12 V64 Q58 78 64 88 L70 94" stroke="#8a8f8a" strokeWidth="2.2" />
-            <path d="M6 66 H98" stroke="#8a8f8a" strokeWidth="2.2" />
-            <path d="M6 66 Q4 54 14 48 Q24 42 19 34" stroke="#8a8f8a" strokeWidth="1.8" />
-            <path d="M2 95 H100" stroke="#8a8f8a" strokeWidth="2.4" />
-            <path d="M74 66 L90 84" stroke="#8a8f8a" strokeWidth="1.6" />
-            {/* Pasillo techado troncal */}
-            <path d="M47 26 V64 M47 40 H55 M47 52 H43 M50 66 V86 M48 72 H55 M46 80 H54" stroke="#7a4a2b" strokeWidth="1.1" />
-            {/* Aceras */}
-            <path d="M44 66 H34 M52 66 H90 M58 86 H68 M46 86 H58" stroke="#f4f1e6" strokeWidth="1" />
-            {/* Pasos de cebra en la vía central */}
-            {[46, 52, 58].map((x) => (
-              <g key={x} stroke="#fff" strokeWidth=".55">
-                <path d={`M${x} 64.6 V67.4 M${x + 1.2} 64.6 V67.4`} />
-              </g>
-            ))}
-          </g>
-          {/* Parqueo principal y cancha, como en el original */}
-          <rect x="53" y="90" width="15" height="4.5" rx=".5" fill="#e8e8e0" stroke="#fff" strokeWidth=".3" />
-          <rect x="30" y="51" width="10" height="13" rx=".6" fill="#a9ddb5" stroke="#fff" strokeWidth=".3" />
-          <text className="etiqueta" x="35" y="58" fontSize={letra}>Plaza TEC</text>
-
-          {visibles.map((l) => {
-            const w = Math.min(17, Math.max(letra * 2.6, (l.corto ?? l.nombre).length * letra * .58 + letra * .7));
-            const h = Math.min(6.4, letra * (l.prioridad === 1 ? 2.5 : 2.15));
-            const sel = l.id === desde || l.id === hasta;
-            return (
-              <g key={l.id} className="edificio" tabIndex="0" role="button"
-                aria-label={l.nombre}
-                onClick={() => abrirFicha(l)}
-                onKeyDown={(e) => e.key === "Enter" && abrirFicha(l)}>
-                <rect x={l.x - w / 2} y={l.y - h / 2} width={w} height={h} rx=".7"
-                  fill={COLOR[l.tipo] ?? "#e6e2d3"}
-                  stroke={sel ? "#1d4ed8" : "#ffffff"} strokeWidth={sel ? ".55" : ".3"} />
-                <text className="etiqueta" x={l.x} y={l.y + letra * .34} fontSize={letra}>
-                  {l.corto ?? l.nombre}
-                </text>
-                {l.simbolos?.includes("enfermeria") && (
-                  <text className="simbolo" x={l.x + w / 2} y={l.y - h / 2} fontSize={letra * 1.2}>✚</text>
-                )}
-                {l.simbolos?.includes("atm") && (
-                  <text className="simbolo" x={l.x + w / 2} y={l.y - h / 2} fontSize={letra}>ATM</text>
-                )}
-              </g>
-            );
-          })}
-
-          {!desde && !hasta && (
-            <g aria-hidden="true">
-              <circle cx="70" cy="92" r="2.6" fill="none" stroke="#137547" strokeWidth=".55" />
-              <circle cx="70" cy="92" r=".8" fill="#137547" />
-            </g>
-          )}
-          {ruta && (
-            <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points={ruta.puntos.map((p) => p.join(",")).join(" ")}
-                stroke="#fff" strokeWidth="2.3" />
-              <motion.polyline points={ruta.puntos.map((p) => p.join(",")).join(" ")}
-                stroke="#1d4ed8" strokeWidth="1.45"
-                initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
-                transition={{ duration: .7, ease: [0.22, 1, 0.36, 1] }} />
-              <circle cx={lugarDesde.x} cy={lugarDesde.y} r="1.7" fill="#fff" stroke="#137547" strokeWidth=".6" />
-              <circle cx={lugarHasta.x} cy={lugarHasta.y} r="1.7" fill="#fff" stroke="#e11d48" strokeWidth=".6" />
-            </g>
-          )}
+          <MapaPlano lugares={LUGARES} visibles={visibles} letra={letra}
+            detalle={camara.ancho < 72} piso={piso} desde={desde} hasta={hasta}
+            ruta={ruta} lugarDesde={lugarDesde} lugarHasta={lugarHasta}
+            onFicha={abrirFicha} />
         </svg>
 
         <div className="norte" aria-hidden="true">N ↑</div>
