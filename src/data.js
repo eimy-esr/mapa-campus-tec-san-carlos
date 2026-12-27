@@ -163,6 +163,22 @@ const NODO_DE = {
 
 export const nodoDe = (id) => NODO_DE[id] ?? "n-nucleo";
 
+// Regla de Elizabeth: por las residencias solo pueden ir los estudiantes
+// con beca de residencias; el portón solo les da acceso a ellos y está
+// prohibido pasar por ahí si no sos estudiante residente. Las rutas
+// generales nunca usan la zona como atajo; solo entran si el origen o el
+// destino es de residencias, con aviso en la interfaz.
+export const NODOS_RESIDENCIAS = new Set([
+  "n-genfores", "n-res-personal", "n-res-norte", "n-res-centro", "n-res-sur", "n-r1",
+]);
+export const esResidencia = (id) => {
+  const lugar = LUGARES.find((l) => l.id === id);
+  return lugar?.tipo === "residencias" || id === "genfores" ||
+    id === "contenedor-residencias" || id === "cancha-residencias";
+};
+export const AVISO_RESIDENCIAS =
+  "Acceso solo para estudiantes con beca de residencias: el portón solo les da acceso a ellos y está prohibido pasar por ahí si no sos estudiante residente.";
+
 // 1 unidad del lienzo ≈ 7 m (campus ~700 m norte-sur en el diseño).
 export const METROS_POR_UNIDAD = 7;
 
@@ -175,6 +191,7 @@ const PESO = {
 
 export function rutaEntre(desdeId, hastaId, modo = "rapida") {
   const inicio = nodoDe(desdeId), fin = nodoDe(hastaId);
+  const puedeEntrar = esResidencia(desdeId) || esResidencia(hastaId);
   const pesos = PESO[modo] ?? PESO.rapida;
   const dist = { [inicio]: 0 }, prev = {}, visitados = new Set();
   const cola = [[0, inicio]];
@@ -187,6 +204,7 @@ export function rutaEntre(desdeId, hastaId, modo = "rapida") {
     for (const [a, b, tipo] of ARISTAS) {
       const otro = a === n ? b : b === n ? a : null;
       if (!otro || pesos[tipo] === Infinity) continue;
+      if (!puedeEntrar && NODOS_RESIDENCIAS.has(otro)) continue;
       const [x1, y1] = NODOS[n], [x2, y2] = NODOS[otro];
       const nd = d + Math.hypot(x2 - x1, y2 - y1) * pesos[tipo];
       if (nd < (dist[otro] ?? Infinity)) {
@@ -207,7 +225,11 @@ export function rutaEntre(desdeId, hastaId, modo = "rapida") {
   for (let i = 1; i < puntos.length; i++)
     unidades += Math.hypot(puntos[i][0] - puntos[i-1][0], puntos[i][1] - puntos[i-1][1]);
   const metros = Math.round(unidades * METROS_POR_UNIDAD);
-  return { nodos, tipos, puntos, metros, minutos: Math.max(1, Math.round(metros / 75)) };
+  return {
+    nodos, tipos, puntos, metros,
+    minutos: Math.max(1, Math.round(metros / 75)),
+    pasaResidencias: nodos.some((n) => NODOS_RESIDENCIAS.has(n)),
+  };
 }
 
 const REFERENCIA = {

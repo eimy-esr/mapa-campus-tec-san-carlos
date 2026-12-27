@@ -20,16 +20,16 @@ body {
 .edificio:focus rect { stroke: #1d4ed8; stroke-width: .6; }
 
 .tarjeta {
-  position: absolute; left: 12px; right: 12px; z-index: 5;
-  background: rgba(255,255,255,.96); border-radius: 18px;
-  box-shadow: 0 8px 28px rgba(23,48,31,.22); padding: 14px 16px;
+  position: absolute; left: 8px; right: 8px; z-index: 5;
+  background: rgba(255,255,255,.96); border-radius: 16px;
+  box-shadow: 0 6px 20px rgba(23,48,31,.2); padding: 10px 12px;
 }
-.buscador { top: max(12px, env(safe-area-inset-top)); }
-.buscador h1 { font-size: 21px; margin: 0 0 10px; }
+.buscador { top: max(8px, env(safe-area-inset-top)); }
+.buscador h1 { font-size: 17px; margin: 0 0 7px; }
 .buscador h1 span { color: #2e7d4f; }
 .buscador input[type="search"] {
-  width: 100%; min-height: 48px; font-size: 17px; padding: 10px 12px;
-  border: 1.5px solid #b9cdbd; border-radius: 12px; margin-bottom: 10px;
+  width: 100%; min-height: 44px; font-size: 16px; padding: 8px 11px;
+  border: 1.5px solid #b9cdbd; border-radius: 11px; margin-bottom: 7px;
 }
 .resultados { list-style: none; margin: 0 0 10px; padding: 0; }
 .resultados button {
@@ -39,28 +39,31 @@ body {
 .fila-ruta { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
 .fila-ruta label { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .fila-ruta select {
-  width: 100%; min-width: 0; min-height: 52px; font-size: 16px;
+  width: 100%; min-width: 0; min-height: 46px; font-size: 15px;
   border: 1.5px solid #b9cdbd; border-radius: 12px; padding: 8px; background: #fff;
 }
 .punto { width: 14px; height: 14px; border-radius: 50%; flex: none; border: 2.5px solid #fff; box-shadow: 0 0 0 1.5px #9db8a4; }
 .punto.origen { background: #137547; }
 .punto.destino { background: #e11d48; border-radius: 3px; }
 .intercambiar {
-  width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid #b9cdbd;
+  width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid #b9cdbd;
   background: #fff; font-size: 20px;
 }
-.modos, .pisos { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.modos, .pisos { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 6px; margin-top: 7px; scrollbar-width: none; }
+.modos::-webkit-scrollbar, .pisos::-webkit-scrollbar { display: none; }
 .modos button, .pisos button {
-  min-height: 46px; padding: 8px 13px; font-size: 15.5px; border-radius: 999px;
+  min-height: 38px; padding: 6px 11px; font-size: 14px; white-space: nowrap; flex: none; border-radius: 999px;
   border: 1.5px solid #b9cdbd; background: #fff; color: #17301f;
 }
 .modos button.activo, .pisos button.activo { background: #1d4ed8; border-color: #1d4ed8; color: #fff; font-weight: 700; }
-.pisos { margin-top: 7px; }
+.pisos { margin-top: 6px; }
 
-.resultado { bottom: max(12px, env(safe-area-inset-bottom)); max-height: 34dvh; overflow: auto; }
+.resultado { bottom: max(8px, env(safe-area-inset-bottom)); max-height: 42dvh; overflow: auto; }
+.resumen { display: flex; flex-wrap: wrap; gap: 2px 10px; align-items: center; font-size: 15.5px; }
+.ver-pasos { margin-left: auto; min-height: 40px; padding: 6px 12px; font-size: 14.5px; font-weight: 700; border-radius: 999px; border: 1.5px solid #1d4ed8; background: #1d4ed8; color: #fff; }
 .resultado p { margin: 0 0 8px; line-height: 1.45; }
-.pasos { margin: 0 0 8px; padding-left: 24px; font-size: 17.5px; line-height: 1.5; }
-.credito { font-size: 14.5px; color: #48604f; }
+.pasos { margin: 6px 0 8px; padding-left: 24px; font-size: 16.5px; line-height: 1.45; }
+.credito { font-size: 13px; color: #48604f; margin: 4px 0 0; }
 .leyenda { font-size: 14.5px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
 .muestra { display: inline-block; width: 22px; height: 6px; border-radius: 3px; vertical-align: middle; margin-right: 5px; }
 .muestra.carretera { background: #8a8f8a; }
@@ -69,35 +72,35 @@ body {
 .muestra.ruta { background: #1d4ed8; }
 
 .controles {
-  position: absolute; right: 12px; top: 46%; z-index: 5;
+  position: absolute; right: 8px; top: 52%; z-index: 5;
   display: flex; flex-direction: column; gap: 8px;
 }
 .controles button {
-  width: 52px; height: 52px; border-radius: 50%; border: 0; font-size: 24px;
+  width: 44px; height: 44px; border-radius: 50%; border: 0; font-size: 21px;
   background: rgba(255,255,255,.96); box-shadow: 0 4px 16px rgba(23,48,31,.25);
 }
 .norte {
-  position: absolute; left: 14px; top: 46%; z-index: 5; font-weight: 800; font-size: 17px;
+  position: absolute; left: 8px; top: 52%; z-index: 5; font-weight: 800; font-size: 15px;
   background: rgba(255,255,255,.92); border-radius: 10px; padding: 7px 10px;
 }
 .escala {
-  position: absolute; left: 14px; bottom: 37dvh; z-index: 5; font-size: 14px; font-weight: 650;
+  position: absolute; left: 8px; bottom: 118px; z-index: 5; font-size: 14px; font-weight: 650;
   background: rgba(255,255,255,.88); border-radius: 8px; padding: 5px 8px;
 }
 .escala span { display: inline-block; width: 46px; height: 5px; background: #17301f; margin-right: 7px; vertical-align: middle; }
 
 .hoja {
   position: absolute; left: 0; right: 0; bottom: 0; z-index: 9;
-  background: #fff; border-radius: 22px 22px 0 0; padding: 10px 20px calc(20px + env(safe-area-inset-bottom));
+  background: #fff; border-radius: 20px 20px 0 0; padding: 8px 16px calc(14px + env(safe-area-inset-bottom)); max-height: 48dvh; overflow: auto;
   box-shadow: 0 -10px 34px rgba(23,48,31,.3); touch-action: none;
 }
-.hoja .asa { width: 52px; height: 6px; border-radius: 3px; background: #c4d2c7; margin: 2px auto 14px; }
-.hoja h2 { margin: 0 0 8px; font-size: 24px; }
-.hoja p { margin: 0 0 8px; font-size: 18px; line-height: 1.5; }
-.hoja .meta { color: #48604f; font-size: 16px; }
-.acciones { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 14px; }
+.hoja .asa { width: 46px; height: 5px; border-radius: 3px; background: #c4d2c7; margin: 2px auto 10px; }
+.hoja h2 { margin: 0 0 6px; font-size: 20px; }
+.hoja p { margin: 0 0 6px; font-size: 16px; line-height: 1.45; }
+.hoja .meta { color: #48604f; font-size: 14.5px; }
+.acciones { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
 .acciones button {
-  min-height: 52px; padding: 10px 16px; font-size: 17px; border-radius: 13px;
+  min-height: 46px; padding: 8px 13px; font-size: 15.5px; border-radius: 12px;
   border: 1.5px solid #b9cdbd; background: #fff;
 }
 .acciones button.primario { background: #1d4ed8; border-color: #1d4ed8; color: #fff; font-weight: 700; }
@@ -109,4 +112,61 @@ body {
   .tarjeta { left: 20px; right: auto; width: 460px; }
   .resultado { width: 460px; }
   .hoja { left: auto; right: 20px; bottom: 20px; width: 430px; border-radius: 22px; }
+}
+
+.aviso-residencias {
+  background: #fff3cd; border: 1.5px solid #d9a400; border-radius: 11px;
+  padding: 8px 11px; font-size: 14.5px; line-height: 1.4; font-weight: 600;
+}
+
+.lobby {
+  position: absolute; left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom));
+  z-index: 12; background: rgba(255,255,255,.98); border-radius: 18px;
+  box-shadow: 0 10px 32px rgba(23,48,31,.3); padding: 14px 16px;
+  max-height: 82dvh; overflow: auto;
+}
+.lobby h1 { font-size: 19px; margin: 0 0 8px; }
+.lobby h1 span { color: #2e7d4f; }
+.lobby-paso { font-weight: 750; margin: 10px 0 6px; font-size: 15.5px; }
+.lobby select {
+  width: 100%; min-height: 46px; font-size: 15.5px; border: 1.5px solid #b9cdbd;
+  border-radius: 11px; padding: 8px; background: #fff;
+}
+.lobby-ubicacion {
+  width: 100%; min-height: 46px; font-size: 15.5px; font-weight: 700;
+  border-radius: 11px; border: 1.5px solid #137547; background: #eef6ee; color: #137547;
+  margin-bottom: 7px;
+}
+.lobby-nota { font-size: 14px; color: #48604f; margin: 0 0 7px; line-height: 1.4; }
+.lobby-toggle {
+  display: flex; align-items: center; gap: 9px; margin-top: 12px;
+  font-size: 15.5px; font-weight: 650; min-height: 44px;
+}
+.lobby-toggle input { width: 22px; height: 22px; accent-color: #1d4ed8; }
+.recorrido {
+  position: absolute; inset: auto 8px max(8px, env(safe-area-inset-bottom)) 8px;
+  z-index: 11; background: rgba(255,255,255,.98); border-radius: 18px;
+  box-shadow: 0 10px 32px rgba(23,48,31,.3); padding: 10px 12px;
+  max-height: 78dvh; overflow: auto;
+}
+.escena {
+  position: relative; height: 34dvh; min-height: 210px; overflow: hidden;
+  border-radius: 14px; background: linear-gradient(#cfe6f5, #e8f3e2);
+  perspective: 620px; touch-action: none; cursor: grab;
+}
+.suelo {
+  position: absolute; left: 50%; top: 54%; width: 340px; height: 400px;
+  margin: -200px 0 0 -170px; transform-style: preserve-3d;
+  transition: transform .08s linear; will-change: transform;
+}
+.suelo svg { width: 100%; height: 100%; display: block; }
+.escena-ayuda {
+  position: absolute; left: 0; right: 0; bottom: 6px; margin: 0; text-align: center;
+  font-size: 13.5px; font-weight: 650; color: #33473a;
+  text-shadow: 0 1px 0 rgba(255,255,255,.9);
+}
+.recorrido-paso { font-size: 17px; font-weight: 650; line-height: 1.4; margin: 10px 0 6px; }
+.recorrido input[type="range"] { width: 100%; min-height: 36px; accent-color: #1d4ed8; }
+@media (min-width: 760px) {
+  .lobby, .recorrido { left: auto; right: 20px; width: 440px; }
 }
