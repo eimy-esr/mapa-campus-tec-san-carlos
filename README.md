@@ -4,30 +4,33 @@ Mapa interactivo peatonal del Campus Tecnológico Local San Carlos del TEC,
 creado por **Eimy Salazar Rivas** para ayudar a estudiantes de primer ingreso
 a ubicarse en el campus.
 
-## Idea
-
-Elegir un punto de partida y un destino —por ejemplo, Enfermería → edificio
-de Culturales— y ver la ruta peatonal más rápida dibujada sobre el mapa,
-con distancia y tiempo estimado de caminata.
+Elegí un punto de partida y un destino —por ejemplo, Enfermería → edificio
+de Culturales— y mirá la ruta peatonal dibujada sobre el mapa, con
+distancia, tiempo e instrucciones paso a paso.
 
 ## Estado
 
-MVP en construcción sobre el mapa base elaborado en Canva
-(`mapa-campus.png`).
+Versión React (Vite + Motion): calco vectorial del diseño original de
+Eimy Salazar Rivas, elemento por elemento, sin imagen de fondo. Unos 70
+lugares, buscador, fichas por edificio y piso, capa Piso 1/Piso 2 y modos
+de ruta reales: más rápida, accesible sin gradas, techada por lluvia y
+solo lo esencial.
 
-Lugares del prototipo: Enfermería, Biblioteca, Comedor, Admisión y Registro,
-Tesorería, FEITEC, Computación, Electrónica, Agronomía, Administración de
-Empresas, Idiomas y Ciencias Sociales, Arte y Cultura (Culturales), Gimnasio,
-residencias estudiantiles, entrada principal, Sala 24/7, DEVESA, Jacaranda,
-CTEC y El Parqueo de la Bola (la entrada adornada con una bola precolombina).
-
-Rutas de ejemplo en validación en campo:
+Rutas de ejemplo confirmadas:
 
 1. Enfermería → Culturales
 2. Entrada principal → Biblioteca
 3. Residencias estudiantiles → Comedor
 
+Auditoría, decisiones y pendientes de campo: `docs/AUDITORIA.md`.
+
 ## Desarrollo
 
-Sitio estático sin dependencias. Abrir `index.html` en el navegador o
-desplegar la carpeta en Vercel.
+```bash
+npm install
+npm run dev
+npm test
+npm run build
+```
+
+Despliegue en Vercel como sitio estático generado por Vite.
