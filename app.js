@@ -137,6 +137,25 @@ function dibujarMapa() {
       <circle cx="42" cy="107" r="1.1"/><circle cx="65" cy="109" r="1.1"/>
       <circle cx="22" cy="57" r="1.1"/>
     </g>
+    <g stroke="#fff" stroke-width=".5">
+      <rect x="-78" y="18" width="18" height="10" rx="1.2" fill="#ffe3e3"/>
+      <rect x="-78" y="33" width="18" height="10" rx="1.2" fill="#ffe3e3"/>
+      <rect x="-52" y="18" width="14" height="25" rx="1.2" fill="#fff3bf"/>
+      <rect x="-30" y="92" width="20" height="13" rx="1.2" fill="#d3f9d8"/>
+      <rect x="112" y="70" width="24" height="16" rx="1.2" fill="#e5dbff"/>
+      <rect x="96" y="118" width="34" height="12" rx="1.2" fill="#ffe8cc"/>
+      <rect x="-18" y="122" width="30" height="14" rx="1.2" fill="#d0ebff"/>
+    </g>
+    <g fill="#74c69d">
+      <circle cx="-88" cy="52" r="4"/><circle cx="-70" cy="58" r="3.4"/>
+      <circle cx="128" cy="46" r="4"/><circle cx="142" cy="96" r="3.6"/>
+      <circle cx="-38" cy="72" r="3.4"/><circle cx="104" cy="140" r="3.8"/>
+    </g>
+    <g fill="#fff" opacity=".92">
+      ${[0,1,2,3,4].map(i=>`<rect x="${-6+i*3}" y="64" width="1.5" height="5" rx=".4"/>`).join("")}
+      ${[0,1,2,3,4].map(i=>`<rect x="${88+i*3}" y="64" width="1.5" height="5" rx=".4"/>`).join("")}
+      ${[0,1,2,3].map(i=>`<rect x="${30+i*3}" y="96" width="1.5" height="5" rx=".4"/>`).join("")}
+    </g>
     <g id="capaRuta"></g>`;
 
   mapa.querySelectorAll(".edificio").forEach((edificio) => {
