@@ -1,0 +1,91 @@
+:root {
+  --verde: #14532d;
+  --verde-claro: #e7f4ea;
+  --texto: #1c2420;
+  --borde: #cbd5cf;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--texto);
+  background: #f7faf7;
+}
+
+header {
+  background: var(--verde);
+  color: #fff;
+  padding: 1rem;
+}
+
+header h1 { margin: 0; font-size: 1.5rem; }
+header p { margin: .25rem 0 0; opacity: .9; }
+
+main { max-width: 960px; margin: 0 auto; padding: 1rem; }
+
+.panel {
+  display: grid;
+  gap: .75rem;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 1rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+label { display: grid; gap: .35rem; font-weight: 600; }
+
+select {
+  width: 100%;
+  padding: .8rem;
+  font-size: 1rem;
+  border: 1px solid var(--borde);
+  border-radius: .75rem;
+  background: #fff;
+}
+
+#intercambiar {
+  justify-self: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background: var(--verde-claro);
+  font-size: 1.25rem;
+}
+
+#resultado { margin: 0; min-height: 1.4em; }
+
+.mapa {
+  position: relative;
+  background: #fff;
+  border: 1px solid var(--borde);
+  border-radius: 1rem;
+  overflow: hidden;
+}
+
+.controles {
+  position: absolute;
+  z-index: 2;
+  top: .75rem;
+  right: .75rem;
+  display: grid;
+  gap: .5rem;
+}
+
+.controles button {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background: #fff;
+  font-size: 1.4rem;
+  box-shadow: 0 2px 8px rgb(0 0 0 / .15);
+}
+
+#lienzo { overflow: auto; max-height: 75vh; }
+#mapa { display: block; width: 100%; height: auto; }
+
+footer { text-align: center; color: #5b6a60; padding: 1rem 0 2rem; }

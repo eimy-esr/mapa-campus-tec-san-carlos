@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mapa del Campus | TEC San Carlos</title>
+  <meta name="description" content="Mapa interactivo peatonal del Campus Tecnológico Local San Carlos del TEC.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header>
+    <h1>Mapa del Campus</h1>
+    <p>TEC San Carlos · Encuentra tu ruta caminando</p>
+  </header>
+
+  <main>
+    <section class="panel" aria-label="Buscar ruta">
+      <label>
+        ¿Desde dónde sales?
+        <select id="desde"></select>
+      </label>
+      <button id="intercambiar" type="button" aria-label="Intercambiar origen y destino">⇅</button>
+      <label>
+        ¿A dónde vas?
+        <select id="hasta"></select>
+      </label>
+      <p id="resultado" role="status"></p>
+    </section>
+
+    <section class="mapa" aria-label="Mapa del campus">
+      <div class="controles">
+        <button id="alejar" type="button" aria-label="Alejar mapa">−</button>
+        <button id="acercar" type="button" aria-label="Acercar mapa">+</button>
+      </div>
+      <div id="lienzo">
+        <img id="mapa" src="public/mapa-campus.png" alt="Mapa del Campus Tecnológico Local San Carlos">
+      </div>
+    </section>
+
+    <footer>
+      <p>Elaborado por Eimy Salazar Rivas · Prototipo en validación</p>
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
