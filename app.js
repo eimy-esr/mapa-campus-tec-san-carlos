@@ -1,7 +1,8 @@
 const desde = document.querySelector("#desde");
 const hasta = document.querySelector("#hasta");
 const resultado = document.querySelector("#resultado");
-const mapa = document.querySelector("#mapa");
+const escenario = document.querySelector("#escenario");
+const rutaSvg = document.querySelector("#ruta");
 
 let lugares = [];
 let rutasEjemplo = [];
@@ -14,17 +15,30 @@ function nombre(id) {
 function actualizar() {
   if (!desde.value || !hasta.value) return;
   if (desde.value === hasta.value) {
+    rutaSvg.innerHTML = "";
     resultado.textContent = "Elige un destino distinto al punto de partida.";
     return;
   }
-  const esEjemplo = rutasEjemplo.some(
-    (ruta) =>
-      (ruta.desde === desde.value && ruta.hasta === hasta.value) ||
-      (ruta.desde === hasta.value && ruta.hasta === desde.value),
+  const ruta = rutasEjemplo.find(
+    (r) =>
+      (r.desde === desde.value && r.hasta === hasta.value) ||
+      (r.desde === hasta.value && r.hasta === desde.value),
   );
-  resultado.textContent = esEjemplo
-    ? `Ruta ${nombre(desde.value)} → ${nombre(hasta.value)}: en validación en campo. Pronto verás aquí el caminito dibujado, la distancia y el tiempo estimado.`
-    : `Ruta ${nombre(desde.value)} → ${nombre(hasta.value)}: la red de caminos peatonales está en construcción.`;
+  if (ruta?.puntos?.length) {
+    const puntos =
+      ruta.desde === desde.value ? ruta.puntos : [...ruta.puntos].reverse();
+    const coords = puntos.map(([x, y]) => `${x * 24},${y * 33.94}`).join(" ");
+    const [x0, y0] = puntos[0];
+    const [x1, y1] = puntos[puntos.length - 1];
+    rutaSvg.innerHTML =
+      `<polyline points="${coords}"></polyline>` +
+      `<circle cx="${x0 * 24}" cy="${y0 * 33.94}" r="46"></circle>` +
+      `<circle cx="${x1 * 24}" cy="${y1 * 33.94}" r="46"></circle>`;
+    resultado.textContent = `Ruta provisional ${nombre(desde.value)} → ${nombre(hasta.value)}: sigue el caminito rojo punteado. La validaremos en campo antes de darla por definitiva.`;
+  } else {
+    rutaSvg.innerHTML = "";
+    resultado.textContent = `Ruta ${nombre(desde.value)} → ${nombre(hasta.value)}: todavía no está digitalizada. Por ahora prueba Enfermería → Culturales, Entrada principal → Biblioteca o Residencias → Comedor.`;
+  }
 }
 
 async function iniciar() {
@@ -51,8 +65,7 @@ document.querySelector("#intercambiar").addEventListener("click", () => {
 });
 
 function aplicarZoom() {
-  mapa.style.width = `${zoom}%`;
-  mapa.style.maxWidth = "none";
+  escenario.style.width = `${zoom}%`;
 }
 
 document.querySelector("#acercar").addEventListener("click", () => {

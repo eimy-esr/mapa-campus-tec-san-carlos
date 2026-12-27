@@ -1,1 +1,265 @@
-{"lugares":[{"alias":["enfermeria","salud"],"id":"enfermeria","nombre":"Enfermería"},{"alias":["biblioteca","biblio"],"id":"biblioteca","nombre":"Biblioteca"},{"alias":["comedor","soda"],"id":"comedor","nombre":"Comedor"},{"alias":["admision","registro"],"id":"admision-registro","nombre":"Admisión y Registro"},{"alias":["tesoreria","pagos"],"id":"tesoreria","nombre":"Tesorería"},{"alias":["feitec","federacion"],"id":"feitec","nombre":"FEITEC"},{"alias":["computacion","compu"],"id":"computacion","nombre":"Escuela de Computación"},{"alias":["electronica"],"id":"electronica","nombre":"Escuela de Electrónica"},{"alias":["agronomia","agro"],"id":"agronomia","nombre":"Escuela de Agronomía"},{"alias":["administracion","ade"],"id":"administracion","nombre":"Escuela de Administración de Empresas"},{"alias":["idiomas","sociales","culturales cursos"],"id":"idiomas-sociales","nombre":"Escuela de Idiomas y Ciencias Sociales"},{"alias":["culturales","arte","cultura"],"id":"arte-cultura","nombre":"Arte y Cultura (Culturales)"},{"alias":["gimnasio","gym"],"id":"gimnasio","nombre":"Gimnasio"},{"alias":["residencias","resis"],"id":"residencias","nombre":"Residencias estudiantiles"},{"alias":["entrada","casetilla","seguridad"],"id":"entrada-principal","nombre":"Entrada principal"},{"alias":["24/7","sala 24","sala de estudio"],"id":"sala-247","nombre":"Sala 24/7"},{"alias":["devesa"],"id":"devesa","nombre":"DEVESA"},{"alias":["jacaranda"],"id":"jacaranda","nombre":"Jacaranda"},{"alias":["ctec"],"id":"ctec","nombre":"CTEC"},{"alias":["parqueo de la bola","bola","parqueo"],"id":"parqueo-bola","nombre":"El Parqueo de la Bola","nota":"Salida/entrada del parqueo adornada con una bola precolombina, junto al edificio de Tesorería, Proveeduría, FUNDATEC, Servicios Generales, Enfermería y Admisión y Registro."}],"rutasEjemplo":[{"desde":"enfermeria","hasta":"arte-cultura"},{"desde":"entrada-principal","hasta":"biblioteca"},{"desde":"residencias","hasta":"comedor"}]}
+{
+  "lugares": [
+    {
+      "alias": [
+        "enfermeria",
+        "salud"
+      ],
+      "id": "enfermeria",
+      "nombre": "Enfermería"
+    },
+    {
+      "alias": [
+        "biblioteca",
+        "biblio"
+      ],
+      "id": "biblioteca",
+      "nombre": "Biblioteca"
+    },
+    {
+      "alias": [
+        "comedor",
+        "soda"
+      ],
+      "id": "comedor",
+      "nombre": "Comedor"
+    },
+    {
+      "alias": [
+        "admision",
+        "registro"
+      ],
+      "id": "admision-registro",
+      "nombre": "Admisión y Registro"
+    },
+    {
+      "alias": [
+        "tesoreria",
+        "pagos"
+      ],
+      "id": "tesoreria",
+      "nombre": "Tesorería"
+    },
+    {
+      "alias": [
+        "feitec",
+        "federacion"
+      ],
+      "id": "feitec",
+      "nombre": "FEITEC"
+    },
+    {
+      "alias": [
+        "computacion",
+        "compu"
+      ],
+      "id": "computacion",
+      "nombre": "Escuela de Computación"
+    },
+    {
+      "alias": [
+        "electronica"
+      ],
+      "id": "electronica",
+      "nombre": "Escuela de Electrónica"
+    },
+    {
+      "alias": [
+        "agronomia",
+        "agro"
+      ],
+      "id": "agronomia",
+      "nombre": "Escuela de Agronomía"
+    },
+    {
+      "alias": [
+        "administracion",
+        "ade"
+      ],
+      "id": "administracion",
+      "nombre": "Escuela de Administración de Empresas"
+    },
+    {
+      "alias": [
+        "idiomas",
+        "sociales",
+        "culturales cursos"
+      ],
+      "id": "idiomas-sociales",
+      "nombre": "Escuela de Idiomas y Ciencias Sociales"
+    },
+    {
+      "alias": [
+        "culturales",
+        "arte",
+        "cultura"
+      ],
+      "id": "arte-cultura",
+      "nombre": "Arte y Cultura (Culturales)"
+    },
+    {
+      "alias": [
+        "gimnasio",
+        "gym"
+      ],
+      "id": "gimnasio",
+      "nombre": "Gimnasio"
+    },
+    {
+      "alias": [
+        "residencias",
+        "resis"
+      ],
+      "id": "residencias",
+      "nombre": "Residencias estudiantiles"
+    },
+    {
+      "alias": [
+        "entrada",
+        "casetilla",
+        "seguridad"
+      ],
+      "id": "entrada-principal",
+      "nombre": "Entrada principal"
+    },
+    {
+      "alias": [
+        "24/7",
+        "sala 24",
+        "sala de estudio"
+      ],
+      "id": "sala-247",
+      "nombre": "Sala 24/7"
+    },
+    {
+      "alias": [
+        "devesa"
+      ],
+      "id": "devesa",
+      "nombre": "DEVESA"
+    },
+    {
+      "alias": [
+        "jacaranda"
+      ],
+      "id": "jacaranda",
+      "nombre": "Jacaranda"
+    },
+    {
+      "alias": [
+        "ctec"
+      ],
+      "id": "ctec",
+      "nombre": "CTEC"
+    },
+    {
+      "alias": [
+        "parqueo de la bola",
+        "bola",
+        "parqueo"
+      ],
+      "id": "parqueo-bola",
+      "nombre": "El Parqueo de la Bola",
+      "nota": "Salida/entrada del parqueo adornada con una bola precolombina, junto al edificio de Tesorería, Proveeduría, FUNDATEC, Servicios Generales, Enfermería y Admisión y Registro."
+    }
+  ],
+  "rutasEjemplo": [
+    {
+      "desde": "enfermeria",
+      "hasta": "arte-cultura",
+      "estado": "provisional",
+      "puntos": [
+        [
+          51.5,
+          77.2
+        ],
+        [
+          49,
+          77.2
+        ],
+        [
+          49,
+          68.2
+        ],
+        [
+          32,
+          68.2
+        ],
+        [
+          32,
+          66.4
+        ],
+        [
+          30.3,
+          66.4
+        ]
+      ]
+    },
+    {
+      "desde": "entrada-principal",
+      "hasta": "biblioteca",
+      "estado": "provisional",
+      "puntos": [
+        [
+          72,
+          87.2
+        ],
+        [
+          64,
+          81.5
+        ],
+        [
+          57,
+          76.5
+        ],
+        [
+          53,
+          77.2
+        ],
+        [
+          49,
+          77.2
+        ],
+        [
+          49,
+          83.4
+        ],
+        [
+          45.5,
+          83.4
+        ]
+      ]
+    },
+    {
+      "desde": "residencias",
+      "hasta": "comedor",
+      "estado": "provisional",
+      "puntos": [
+        [
+          45.5,
+          42
+        ],
+        [
+          45.5,
+          55
+        ],
+        [
+          45.8,
+          63
+        ],
+        [
+          47,
+          67
+        ],
+        [
+          49,
+          68.2
+        ],
+        [
+          49,
+          69.6
+        ]
+      ]
+    }
+  ]
+}
