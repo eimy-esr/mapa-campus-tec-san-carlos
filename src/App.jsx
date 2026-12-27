@@ -26,6 +26,14 @@ export default function App() {
   const [busqueda, setBusqueda] = useState("");
   const [ficha, setFicha] = useState(null);
   const [pasosAbiertos, setPasosAbiertos] = useState(false);
+  const [lobby, setLobby] = useState(true);
+  const [ubicacion, setUbicacion] = useState("");
+  const [guiado, setGuiado] = useState(false);
+  const [giroscopio, setGiroscopio] = useState(false);
+  const [progreso, setProgreso] = useState(0);
+  const [giro, setGiro] = useState(0);
+  const [reproduciendo, setReproduciendo] = useState(false);
+  const giroRef = useRef(null);
   const [vp, setVp] = useState(() => ({
     anchoPx: window.innerWidth, altoPx: window.innerHeight,
     dpr: window.devicePixelRatio || 1,
@@ -50,6 +58,45 @@ export default function App() {
   const pinza = useRef(0);
   const hojaY = useRef(null);
   const [arrastre, setArrastre] = useState(0);
+
+  useEffect(() => {
+    if (!guiado || !giroscopio) return;
+    const alGirar = (e) => { if (e.alpha != null) setGiro(-e.alpha); };
+    window.addEventListener("deviceorientation", alGirar);
+    return () => window.removeEventListener("deviceorientation", alGirar);
+  }, [guiado, giroscopio]);
+
+  useEffect(() => {
+    if (!guiado || !reproduciendo) return;
+    const id = setInterval(() =>
+      setProgreso((v) => Math.min(1, v + 0.004)), 50);
+    return () => clearInterval(id);
+  }, [guiado, reproduciendo]);
+
+  const pedirUbicacion = () => {
+    if (!navigator.geolocation) {
+      setUbicacion("Este celular no da ubicación: elegí tu punto de partida.");
+      return;
+    }
+    setUbicacion("Buscando tu ubicación…");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => setUbicacion(
+        `Ubicación detectada (±${Math.round(pos.coords.accuracy)} m). ` +
+        "El mapa aún no está georreferenciado: confirmá tu punto de partida más cercano."),
+      () => setUbicacion("Sin permiso de ubicación: elegí tu punto de partida."),
+      { enableHighAccuracy: true, timeout: 8000 },
+    );
+  };
+
+  const alternarGiroscopio = async () => {
+    if (!giroscopio && typeof DeviceOrientationEvent !== "undefined" &&
+        typeof DeviceOrientationEvent.requestPermission === "function") {
+      try {
+        if (await DeviceOrientationEvent.requestPermission() !== "granted") return;
+      } catch { return; }
+    }
+    setGiroscopio(!giroscopio);
+  };
 
   const lugarDesde = LUGARES.find((l) => l.id === desde);
   const lugarHasta = LUGARES.find((l) => l.id === hasta);
@@ -117,6 +164,20 @@ export default function App() {
   const letra = letraPx(camara.ancho) * camara.ancho / vp.anchoPx;
 
   const abrirFicha = (lugar) => { setFicha(lugar); setArrastre(0); };
+
+  const puntoGuiado = (() => {
+    if (!ruta) return null;
+    const pts = ruta.puntos;
+    const total = pts.length - 1;
+    const pos = progreso * total;
+    const i = Math.min(total - 1, Math.floor(pos));
+    const t = pos - i;
+    return {
+      x: pts[i][0] + (pts[i + 1][0] - pts[i][0]) * t,
+      y: pts[i][1] + (pts[i + 1][1] - pts[i][1]) * t,
+      paso: Math.min(pasos.length - 1, i + 1),
+    };
+  })();
 
   return (
     <main className="app">
@@ -198,6 +259,7 @@ export default function App() {
         <nav className="controles" aria-label="Controles del mapa">
           <button type="button" aria-label="Acercar mapa" onClick={() => zoom(1.35)}>+</button>
           <button type="button" aria-label="Alejar mapa" onClick={() => zoom(1 / 1.35)}>−</button>
+          <button type="button" aria-label="Abrir inicio" onClick={() => setLobby(true)}>⌂</button>
           <button type="button" aria-label="Centrar mapa"
             onClick={() => setCamara(encuadreInicial(vp))}>◎</button>
         </nav>
@@ -282,6 +344,95 @@ export default function App() {
         </p>}
         <p className="credito">Elaborado por Eimy Salazar Rivas</p>
       </motion.section>
+
+
+      {lobby && (
+        <motion.section className="lobby" role="dialog" aria-label="Inicio del mapa"
+          initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: .35, ease: [0.22, 1, 0.36, 1] }}>
+          <h1>Mapa del Campus <span>TEC San Carlos</span></h1>
+          <p className="lobby-paso">1 · ¿Dónde estás?</p>
+          <button type="button" className="lobby-ubicacion" onClick={pedirUbicacion}>
+            Usar mi ubicación actual
+          </button>
+          {ubicacion && <p className="lobby-nota">{ubicacion}</p>}
+          <select aria-label="Punto de partida" value={desde}
+            onChange={(e) => setDesde(e.target.value)}>
+            {LUGARES.map((l) => <option key={l.id} value={l.id}>{l.nombre}</option>)}
+          </select>
+          <p className="lobby-paso">2 · ¿A dónde vas?</p>
+          <select aria-label="Destino" value={hasta}
+            onChange={(e) => setHasta(e.target.value)}>
+            {LUGARES.map((l) => <option key={l.id} value={l.id}>{l.nombre}</option>)}
+          </select>
+          {ruta?.pasaResidencias && <p className="aviso-residencias">{AVISO_RESIDENCIAS}</p>}
+          <label className="lobby-toggle">
+            <input type="checkbox" checked={guiado}
+              onChange={(e) => setGuiado(e.target.checked)} />
+            Recorrido guiado 3D
+          </label>
+          <div className="acciones">
+            <button type="button" className="primario"
+              onClick={() => { setLobby(false); setProgreso(0); }}>
+              {guiado ? "Empezar recorrido" : "Ver ruta en el mapa"}
+            </button>
+            <button type="button" onClick={() => setLobby(false)}>Solo explorar</button>
+          </div>
+          <p className="credito">Elaborado por Eimy Salazar Rivas</p>
+        </motion.section>
+      )}
+
+      {!lobby && guiado && ruta && puntoGuiado && (
+        <section className="recorrido" aria-label="Recorrido guiado 3D">
+          <div className="escena"
+            onPointerDown={(e) => { giroRef.current = e.clientX; }}
+            onPointerMove={(e) => {
+              if (giroRef.current == null || giroscopio) return;
+              setGiro((g) => g + (e.clientX - giroRef.current) * 0.6);
+              giroRef.current = e.clientX;
+            }}
+            onPointerUp={() => { giroRef.current = null; }}
+            onPointerCancel={() => { giroRef.current = null; }}>
+            <div className="suelo" style={{
+              transform: `rotateX(58deg) rotateZ(${giro}deg)`,
+            }}>
+              <svg viewBox="0 0 100 118" aria-hidden="true">
+                <rect x="0" y="0" width="100" height="118" fill="#b9dcb0" />
+                <polyline points={ruta.puntos.map((pt) => pt.join(",")).join(" ")}
+                  fill="none" stroke="#1d4ed8" strokeWidth="1.6"
+                  strokeLinecap="round" strokeLinejoin="round" />
+                {LUGARES.filter((l) => l.prioridad === 1).map((l) => (
+                  <rect key={l.id} x={l.x - 3} y={l.y - 2} width="6" height="4"
+                    rx="1" fill="#ffffff" stroke="#9db8a4" strokeWidth=".4" />
+                ))}
+                <circle cx={puntoGuiado.x} cy={puntoGuiado.y} r="2.2"
+                  fill="#e11d48" stroke="#fff" strokeWidth=".8" />
+              </svg>
+            </div>
+            <p className="escena-ayuda">
+              {giroscopio ? "Girá el celular para mirar alrededor"
+                : "Arrastrá para girar 360°"}
+            </p>
+          </div>
+          <p className="recorrido-paso">{pasos[puntoGuiado.paso]}</p>
+          <input type="range" min="0" max="1" step="0.01" value={progreso}
+            aria-label="Avance del recorrido"
+            onChange={(e) => setProgreso(Number(e.target.value))} />
+          <div className="acciones">
+            <button type="button" className="primario"
+              onClick={() => setReproduciendo(!reproduciendo)}>
+              {reproduciendo ? "Pausar" : "Avanzar"}
+            </button>
+            <button type="button" aria-pressed={giroscopio} onClick={alternarGiroscopio}>
+              Giroscopio {giroscopio ? "on" : "off"}
+            </button>
+            <button type="button" onClick={() => { setGuiado(false); setReproduciendo(false); }}>
+              Salir del recorrido
+            </button>
+          </div>
+          {ruta.pasaResidencias && <p className="aviso-residencias">{AVISO_RESIDENCIAS}</p>}
+        </section>
+      )}
 
       <AnimatePresence>
         {ficha && (

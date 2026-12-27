@@ -57,3 +57,17 @@ funcionando con el aviso.
 `npm test` (rutas + vistas) y `npm run build` en verde. Falta prueba en
 teléfono real de Abraham/Eliza: legibilidad al cargar, tamaño de modales y
 que el encuadre automático se sienta bien en su DPI.
+
+## Lobby y recorrido guiado 3D (Abraham)
+Pantalla inicial tipo lobby: 1) ubicación actual (geolocalización con permiso;
+si no hay permiso/precisión, punto de partida manual) y 2) destino entre los
+lugares disponibles, con modo on/off «Recorrido guiado 3D». El recorrido lleva
+de la mano por la ruta: escena pseudo-3D (suelo en perspectiva), avance
+automático o con deslizador, instrucción del paso actual, giroscopio del
+celular si está disponible (con permiso de orientación donde aplica) y si no,
+giro 360 manual arrastrando. Botón ⌂ reabre el lobby. Respeta la regla de
+residencias, el zoom por DPI y los modales compactos.
+Falta documentado: el mapa no está georreferenciado, así que la ubicación
+detectada aún no elige sola el punto más cercano (se confirma a mano);
+georreferenciar con 2-3 puntos reales de Elizabeth lo habilitaría. El 3D es
+simulado sobre el calco, no edificios 3D reales.
