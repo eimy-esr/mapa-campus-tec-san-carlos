@@ -9,12 +9,8 @@
 </head>
 <body>
   <main id="app">
-    <section id="visor" aria-label="Mapa interactivo del campus">
-      <div id="escenario">
-        <img id="mapa" src="mapa-campus.png" alt="Mapa ilustrado del Campus Tecnológico Local San Carlos" draggable="false">
-        <svg id="ruta" viewBox="0 0 2400 3394" preserveAspectRatio="none" aria-hidden="true"></svg>
-        <div id="marcadores"></div>
-      </div>
+    <section id="visor" aria-label="Mapa interactivo ilustrado del campus">
+      <svg id="mapa" role="img" aria-label="Mapa ilustrado del Campus Tecnológico Local San Carlos"></svg>
     </section>
 
     <header class="tarjeta buscador">
@@ -38,7 +34,7 @@
 
     <section class="tarjeta resultado" aria-live="polite">
       <p id="resultado"></p>
-      <p class="credito">Elaborado por Eimy Salazar Rivas · Arrastra el mapa y toca un marcador</p>
+      <p class="credito">Elaborado por Eimy Salazar Rivas · Arrastra, acerca y toca un edificio</p>
     </section>
   </main>
   <script src="app.js"></script>

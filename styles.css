@@ -34,86 +34,22 @@ body {
 
 #visor:active { cursor: grabbing; }
 
-#escenario {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(100vw, 72vh);
-  aspect-ratio: 2400 / 3394;
-  transform-origin: 0 0;
-  will-change: transform;
-}
+#mapa { display: block; width: 100%; height: 100%; }
 
-#mapa {
-  display: block;
-  width: 100%;
-  height: 100%;
-  user-select: none;
-  -webkit-user-drag: none;
-  filter: saturate(.82) brightness(1.06);
-}
-
-#ruta {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+.etiqueta {
+  font-size: 1.55px;
+  font-weight: 750;
+  fill: #17352b;
+  stroke: #fff;
+  stroke-width: .32px;
+  paint-order: stroke;
+  text-anchor: middle;
   pointer-events: none;
 }
 
-#ruta .casing {
-  fill: none;
-  stroke: #fff;
-  stroke-width: 44;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-#ruta .linea {
-  fill: none;
-  stroke: var(--azul);
-  stroke-width: 28;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-#ruta circle { fill: #fff; stroke-width: 16; }
-#ruta .inicio { stroke: var(--verde); }
-#ruta .fin { stroke: var(--rojo); }
-
-#marcadores { position: absolute; inset: 0; }
-
-.marcador {
-  position: absolute;
-  transform: translate(-50%, -100%) scale(var(--inv, 1));
-  transform-origin: 50% 100%;
-  border: 2px solid #fff;
-  border-radius: 999px;
-  background: var(--verde-oscuro);
-  color: #fff;
-  padding: .38rem .65rem;
-  font-size: .82rem;
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
-  box-shadow: 0 4px 14px rgb(0 0 0 / .28);
-  cursor: pointer;
-}
-
-.marcador::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  bottom: -.42rem;
-  width: .72rem;
-  height: .72rem;
-  background: inherit;
-  border-right: 2px solid #fff;
-  border-bottom: 2px solid #fff;
-  transform: translateX(-50%) rotate(45deg);
-}
-
-.marcador.seleccionado { background: var(--rojo); z-index: 3; }
+.etiqueta.grande { font-size: 1.9px; }
+.edificio { cursor: pointer; }
+.edificio.seleccionado .techo { stroke: #e11d48; stroke-width: .45px; }
 
 .tarjeta {
   position: absolute;
