@@ -31,8 +31,9 @@ const edificios = {
 };
 
 function aplicarCamara() {
-  const proporcion = visor.clientHeight / Math.max(1, visor.clientWidth);
-  const alto = camara.ancho * proporcion;
+  const alto = camara.ancho * 1.28;
+  mapa.setAttribute("preserveAspectRatio", "xMidYMid slice");
+  mapa.classList.toggle("lejos", camara.ancho > 34);
   mapa.setAttribute(
     "viewBox",
     `${camara.x - camara.ancho / 2} ${camara.y - alto / 2} ${camara.ancho} ${alto}`,
@@ -166,7 +167,7 @@ function actualizar() {
     centrarEn(
       (Math.min(...xs) + Math.max(...xs)) / 2,
       (Math.min(...ys) + Math.max(...ys)) / 2,
-      Math.max(30, (Math.max(...xs) - Math.min(...xs)) * 1.55),
+      Math.max(27, (Math.max(...xs) - Math.min(...xs)) * 1.35),
     );
   } else {
     resultado.textContent =
