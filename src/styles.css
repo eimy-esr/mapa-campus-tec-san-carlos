@@ -84,7 +84,7 @@ body {
   background: rgba(255,255,255,.92); border-radius: 10px; padding: 7px 10px;
 }
 .escala {
-  position: absolute; left: 8px; bottom: 118px; z-index: 5; font-size: 14px; font-weight: 650;
+  position: absolute; left: 8px; bottom: 92px; z-index: 5; font-size: 14px; font-weight: 650;
   background: rgba(255,255,255,.88); border-radius: 8px; padding: 5px 8px;
 }
 .escala span { display: inline-block; width: 46px; height: 5px; background: #17301f; margin-right: 7px; vertical-align: middle; }
@@ -170,3 +170,39 @@ body {
 @media (min-width: 760px) {
   .lobby, .recorrido { left: auto; right: 20px; width: 440px; }
 }
+
+/* Modales más pequeños según DPI/ancho (variables desde escalaModal):
+   el panorama se ve, las tarjetas no se comen el mapa. */
+.tarjeta, .lobby, .hoja, .recorrido { font-size: var(--modal-fuente, 15px); }
+.tarjeta { padding: var(--modal-relleno, 10px) calc(var(--modal-relleno, 10px) + 2px); border-radius: 14px; }
+.lobby { padding: var(--modal-relleno, 10px) calc(var(--modal-relleno, 10px) + 4px); max-height: var(--alto-lobby, 52dvh); border-radius: 16px; }
+.hoja { max-height: var(--alto-hoja, 48dvh); }
+.lobby h1 { font-size: 16.5px; margin-bottom: 4px; }
+.lobby-paso { margin: 7px 0 4px; font-size: 14.5px; }
+.lobby select, .lobby-ubicacion { min-height: 42px; font-size: 14.5px; }
+.lobby-toggle { min-height: 38px; margin-top: 7px; font-size: 14.5px; }
+.lobby .acciones { margin-top: 7px; }
+.lobby .acciones button, .hoja .acciones button { min-height: 42px; font-size: 14.5px; padding: 7px 11px; }
+.buscador h1 { font-size: 15.5px; margin-bottom: 5px; }
+.buscador input[type="search"] { min-height: 40px; font-size: 15px; margin-bottom: 5px; }
+.fila-ruta select { min-height: 42px; font-size: 14px; }
+.intercambiar { width: 38px; height: 38px; }
+.modos button, .pisos button { min-height: 34px; font-size: 13.5px; padding: 5px 10px; }
+.resultado { max-height: 34dvh; }
+.resumen { font-size: 14.5px; }
+.ver-pasos { min-height: 36px; font-size: 13.5px; }
+.hoja h2 { font-size: 18px; }
+.hoja p { font-size: 15px; }
+.acciones button:disabled { opacity: .45; }
+.compacto .controles button { width: 40px; height: 40px; font-size: 19px; }
+.compacto .escena { height: 38dvh; min-height: 210px; }
+.altura-camara {
+  display: grid; grid-template-columns: auto 38px 1fr 38px auto;
+  align-items: center; gap: 7px; margin-top: 2px; font-size: 14px; font-weight: 650;
+}
+.altura-camara button {
+  width: 38px; height: 38px; border-radius: 50%; font-size: 19px;
+  border: 1.5px solid #b9cdbd; background: #fff;
+}
+.altura-camara input[type="range"] { min-height: 32px; }
+.recorrido-paso { font-size: 15.5px; margin: 8px 0 4px; }

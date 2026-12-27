@@ -104,12 +104,21 @@ let semilla = 42; const rnd = () => (semilla = (semilla * 1103515245 + 12345) % 
 const arboles = [];
 for (let i=0;i<150;i++){ const a=rnd()*Math.PI*2, r=Math.sqrt(rnd())*21;
   arboles.push([X(88)+Math.cos(a)*r, Y(38)+Math.sin(a)*r*1.15]); }
+// Árboles dispersos fuera de edificios y de los senderos: a nivel de
+// calle ningún tronco/copa debe tapar la ruta ni la cámara.
+const distSegmento = (x, y, [x1, y1], [x2, y2]) => {
+  const dx = x2-x1, dy = y2-y1, l2 = dx*dx + dy*dy || 1;
+  const t = Math.max(0, Math.min(1, ((x-x1)*dx + (y-y1)*dy) / l2));
+  return Math.hypot(x-(x1+t*dx), y-(y1+t*dy));
+};
+const senderos = ARISTAS.map(([a,b]) => [NODOS[a], NODOS[b]]);
 for (let i=0;i<70;i++){ const x=6+rnd()*88, y=8+rnd()*86;
   if (LUGARES.some(l=>Math.hypot(l.x-x,l.y-y)<4.5)) continue;
+  if (senderos.some(([a,b]) => distSegmento(x,y,a,b) < 2.4)) continue;
   arboles.push([X(x),Y(y)]); }
 lineas.push(`tronco = cyl(0.14,1.5,segs=7) | move(${f(arboles[0][0])},${f(arboles[0][1])},0.75) | mat("troncos", color=(0.42,0.3,0.18), roughness=1)`);
 lineas.push(`troncos = inst(tronco, at=[${arboles.slice(1).map(([x,y])=>`(${f(x-arboles[0][0])},${f(y-arboles[0][1])},0)`).join(", ")}])`);
-lineas.push(`copa = sphere(1.25,segs=9,rings=6) | move(${f(arboles[0][0])},${f(arboles[0][1])},2.5) | mat("copas", color=(0.24,0.52,0.28), roughness=1)`);
+lineas.push(`copa = sphere(1.2,segs=9,rings=6) | move(${f(arboles[0][0])},${f(arboles[0][1])},2.85) | mat("copas", color=(0.24,0.52,0.28), roughness=1)`);
 lineas.push(`copas = inst(copa, at=[${arboles.slice(1).map(([x,y])=>`(${f(x-arboles[0][0])},${f(y-arboles[0][1])},0)`).join(", ")}])`);
 
 mkdirSync(new URL("../modelos", import.meta.url), { recursive: true });
