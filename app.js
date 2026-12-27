@@ -9,7 +9,7 @@ let lugares = [];
 let rutasEjemplo = [];
 
 // Cámara del mapa: centro y ancho visible en coordenadas del campus.
-let camara = { x: 21, y: 78, ancho: 134 };
+let camara = { x: 50, y: 55, ancho: 78 };
 
 const edificios = {
   enfermeria: { w: 3.4, h: 1.9, color: "#ffd6dd", corto: "Enfermería" },
@@ -34,7 +34,7 @@ const edificios = {
 function aplicarCamara() {
   const alto = camara.ancho * 1.28;
   mapa.setAttribute("preserveAspectRatio", "xMidYMid slice");
-  mapa.classList.toggle("lejos", camara.ancho > 108);
+  mapa.classList.toggle("lejos", camara.ancho > 62);
   mapa.setAttribute(
     "viewBox",
     `${camara.x - camara.ancho / 2} ${camara.y - alto / 2} ${camara.ancho} ${alto}`,
@@ -42,7 +42,7 @@ function aplicarCamara() {
 }
 
 function centrarEn(x, y, ancho = camara.ancho) {
-  camara = { x, y, ancho: Math.min(240, Math.max(45, ancho)) };
+  camara = { x, y, ancho: Math.min(110, Math.max(22, ancho)) };
   aplicarCamara();
 }
 
@@ -65,80 +65,41 @@ function dibujarMapa() {
       const e = edificios[lugar.id];
       const seleccionado =
         lugar.id === desde.value || lugar.id === hasta.value ? " seleccionado" : "";
-      const etiquetaX = { enfermeria: -10, tesoreria: 11, "admision-registro": -10, devesa: 11, "parqueo-bola": 13, biblioteca: 0, "sala-247": -4, comedor: -9 }[lugar.id] ?? 0;
-      const etiquetaY = { tesoreria: -2, devesa: 3, "parqueo-bola": 5, biblioteca: -3, "sala-247": 4 }[lugar.id] ?? .55;
+      const etiquetaX = { enfermeria: 4, tesoreria: 4, "admision-registro": 4, devesa: 4.5, "parqueo-bola": 5 }[lugar.id] ?? 0;
+      const etiquetaY = .4;
       return `
         <g class="edificio${seleccionado}" data-id="${lugar.id}">
-          <rect x="${x - e.w*1.35/2 + .8}" y="${y - e.h*1.35/2 + .9}" width="${e.w*1.35}" height="${e.h*1.35}" rx=".7" fill="#9fb3a8" opacity=".55"/>
-          <rect class="techo" x="${x - e.w*1.35/2}" y="${y - e.h*1.35/2}" width="${e.w*1.35}" height="${e.h*1.35}" rx=".7" fill="${e.color}" stroke="#fff" stroke-width=".28"/>
+          <rect x="${x - e.w/2 + .8}" y="${y - e.h/2 + .9}" width="${e.w}" height="${e.h}" rx=".7" fill="#9fb3a8" opacity=".55"/>
+          <rect class="techo" x="${x - e.w/2}" y="${y - e.h/2}" width="${e.w}" height="${e.h}" rx=".7" fill="${e.color}" stroke="#fff" stroke-width=".28"/>
           <text class="etiqueta" x="${x + etiquetaX}" y="${y + etiquetaY}">${e.corto}</text>
         </g>`;
     })
     .join("");
 
-  mapa.innerHTML = `
-    <rect x="-110.0" y="-39.24" width="320.0" height="187.27" fill="#dff3e4"/>
-    <path d="M-52.4 127.22 Q-14.0 90.81 -1.2 59.6 T24.4 12.78" fill="none" stroke="#fff" stroke-width="10.88" stroke-linecap="round"/>
-    <path d="M-52.4 127.22 Q-14.0 90.81 -1.2 59.6 T24.4 12.78" fill="none" stroke="#c7d0ca" stroke-width="8.0" stroke-linecap="round"/>
-    ${arboles}
-    <text class="etiqueta grande" x="130.0" y="23.18">Bosque ECOTEC</text>
-
-    <rect x="-17.2" y="30.98" width="22.4" height="23.41" rx=".8" fill="#a9ddb5" stroke="#fff" stroke-width=".3"/>
-    <text class="etiqueta" x="-6.0" y="44.51">Plaza TEC</text>
-    <rect x="0.4" y="49.19" width="10.24" height="11.96" rx=".5" fill="#a5d8ff" stroke="#fff" stroke-width=".3"/>
-    <text class="etiqueta" x="5.52" y="65.84">Piscina</text>
-
+  mapa.innerHTML = `    <rect x="-20" y="-10" width="140" height="125" fill="#dff3e4"/>
+    <g fill="#8fd0a8">
+      <circle cx="78" cy="22" r="13"/><circle cx="88" cy="32" r="14"/>
+      <circle cx="76" cy="42" r="12"/><circle cx="87" cy="50" r="11"/>
+      <circle cx="72" cy="55" r="8"/>
+    </g>
+    <text class="etiqueta grande" x="80" y="40">Bosque ECOTEC</text>
     <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M120.4 114.22 L94.8 98.61 L72.4 85.61 L66.0 64.8 L62.8 30.98 L59.6 -8.03" stroke="#fff" stroke-width="11.52"/>
-      <path d="M120.4 114.22 L94.8 98.61 L72.4 85.61 L66.0 64.8 L62.8 30.98 L59.6 -8.03" stroke="#c7d0ca" stroke-width="8.64"/>
-      <path d="M-52.4 65.32 H165.2" stroke="#fff" stroke-width="11.52"/>
-      <path d="M-52.4 65.32 H165.2" stroke="#c7d0ca" stroke-width="8.64"/>
-      <path d="M-65.2 124.62 H178.0" stroke="#fff" stroke-width="11.52"/>
-      <path d="M-65.2 124.62 H178.0" stroke="#c7d0ca" stroke-width="8.64"/>
-      <path d="M46.8 64.8 V124.62 M35.6 -2.83 V62.2 M2.0 96.01 H56.4 M27.6 104.85 H46.8" stroke="#fff" stroke-width="5.44"/>
-      <path d="M46.8 64.8 V124.62 M35.6 -2.83 V62.2 M2.0 96.01 H56.4 M27.6 104.85 H46.8" stroke="#e8dcc8" stroke-width="3.68"/>
+      <path d="M52 8 V58 Q52 72 58 82 L66 92" stroke="#fff" stroke-width="2.6"/>
+      <path d="M52 8 V58 Q52 72 58 82 L66 92" stroke="#c7d0ca" stroke-width="1.8"/>
+      <path d="M8 68 H52 M8 68 Q6 56 14 50 Q22 42 18 34" stroke="#fff" stroke-width="2.6"/>
+      <path d="M8 68 H52 M8 68 Q6 56 14 50 Q22 42 18 34" stroke="#c7d0ca" stroke-width="1.8"/>
+      <path d="M2 92 H98" stroke="#fff" stroke-width="2.6"/>
+      <path d="M2 92 H98" stroke="#c7d0ca" stroke-width="1.8"/>
+      <path d="M62 68 L86 84" stroke="#fff" stroke-width="2.2"/>
+      <path d="M62 68 L86 84" stroke="#c7d0ca" stroke-width="1.5"/>
+      <path d="M38 58 V86 M44 68 V88 M30 76 H52 M34 82 H48" stroke="#fff" stroke-width="1.5"/>
+      <path d="M38 58 V86 M44 68 V88 M30 76 H52 M34 82 H48" stroke="#e8dcc8" stroke-width="1"/>
     </g>
-
-    <g fill="#e9ecef" stroke="#fff" stroke-width=".25">
-      <rect x="56.4" y="112.92" width="48.0" height="9.36" rx=".6"/>
-    </g>
-    <text class="etiqueta" x="80.4" y="118.9">Parqueo</text>
-
-    <g stroke="#fff" stroke-width=".22">
-      <rect x="52.56" y="67.4" width="15.36" height="4.68" rx=".35" fill="#e7c6a5"/>
-      <rect x="52.56" y="72.6" width="10.88" height="4.42" rx=".35" fill="#d0bfff"/>
-      <rect x="26.96" y="66.88" width="7.04" height="7.28" rx=".35" fill="#ffe8a3"/>
-      <rect x="34.64" y="75.72" width="7.68" height="16.65" rx=".35" fill="#f3d9fa"/>
-      <rect x="17.36" y="88.21" width="7.04" height="17.69" rx=".35" fill="#d3f9d8"/>
-      <rect x="25.04" y="88.73" width="10.24" height="6.76" rx=".35" fill="#e6fcf5"/>
-      <rect x="25.68" y="113.7" width="9.6" height="5.2" rx=".35" fill="#dbe4ff"/>
-    </g>
-    <g fill="#fff" opacity=".92">
-      ${[0,1,2,3].map(i=>`<rect x="${45.6+i*1.5}" y="63.62" width=".42" height="3.38" rx=".12"/>`).join("")}
-      ${[0,1,2,3].map(i=>`<rect x="${59.2+i*1.5}" y="63.62" width=".42" height="3.38" rx=".12"/>`).join("")}
-      ${Array.from({length:9},(_,i)=>`<rect x="${55.2+i*3.1}" y="114.34" width=".18" height="2.98"/>`).join("")}
-      ${Array.from({length:9},(_,i)=>`<rect x="${55.2+i*3.1}" y="118.78" width=".18" height="2.98"/>`).join("")}
-    </g>
-    <g fill="#74c69d">
-      <circle cx="33.36" cy="70.52" r=".85"/><circle cx="75.6" cy="70.0" r=".8"/>
-      <circle cx="18.0" cy="101.21" r=".75"/><circle cx="91.6" cy="102.51" r=".8"/>
-      <circle cx="5.2" cy="75.2" r=".8"/><circle cx="101.2" cy="59.6" r=".75"/>
-    </g>
-    <circle cx="63.44" cy="88.73" r=".62" fill="#adb5bd" stroke="#fff" stroke-width=".25"/>
-    
+    <rect x="24" y="52" width="7" height="11" rx=".6" fill="#a9ddb5" stroke="#fff" stroke-width=".25"/>
+    <text class="etiqueta" x="27.5" y="58">Cancha</text>
+    <rect x="54" y="86" width="16" height="4" rx=".4" fill="#e9ecef" stroke="#fff" stroke-width=".25"/>
+    <text class="etiqueta" x="62" y="88.6">Parqueo</text>
     ${bloques}
-    <g fill="none" stroke="#fff" stroke-width=".45" opacity=".85">
-      <path d="M40 68 H49 M40 75 H49 M44 68 V82"/>
-      <path d="M29 103 H42 M29 110 H42 M35 103 V110"/>
-      <path d="M65 104 H86 M65 114 H86 M75 104 V114"/>
-      <path d="M8 51 H22 M8 63 H22 M15 51 V63"/>
-      <path d="M19 79 H33 M19 87 H33"/>
-    </g>
-    <g fill="#1b4332" stroke="#fff" stroke-width=".4">
-      <circle cx="49" cy="75" r="1.1"/><circle cx="53" cy="89" r="1.1"/>
-      <circle cx="42" cy="107" r="1.1"/><circle cx="65" cy="109" r="1.1"/>
-      <circle cx="22" cy="57" r="1.1"/>
-    </g>
     <g id="capaRuta"></g>`;
 
   mapa.querySelectorAll(".edificio").forEach((edificio) => {
@@ -185,7 +146,7 @@ function actualizar() {
     centrarEn(
       (Math.min(...xs) + Math.max(...xs)) / 2,
       (Math.min(...ys) + Math.max(...ys)) / 2,
-      Math.max(86, (Math.max(...xs) - Math.min(...xs)) * 1.35),
+      Math.max(42, (Math.max(...xs) - Math.min(...xs)) * 1.35),
     );
   } else {
     const origen = lugares.find((l) => l.id === desde.value);
@@ -205,7 +166,7 @@ function actualizar() {
       const metros = Math.round(distancia * 4);
       const minutos = Math.max(1, Math.round(metros / 75));
       resultado.innerHTML = `<strong>${origen.nombre} → ${destino.nombre}</strong><br>≈ ${metros} m · ${minutos} min caminando. Sigue la línea azul. Modo: ${modo.options[modo.selectedIndex].text}.<br><span>${destino.descripcion}</span>`;
-      centrarEn((x0+x1)/2,(y0+y1)/2,Math.max(86,Math.abs(x1-x0)*1.35));
+      centrarEn((x0+x1)/2,(y0+y1)/2,Math.max(42,Math.abs(x1-x0)*1.35));
     }
   }
 }
@@ -213,8 +174,8 @@ function actualizar() {
 async function iniciar() {
   const respuesta = await fetch("data/lugares.json");
   const datos = await respuesta.json();
-  const X = (x) => 50 + (x - 50) * 3.2;
-  const Y = (y) => 70 + (y - 70) * 2.6;
+  const X = (x) => x;
+  const Y = (y) => y;
   lugares = datos.lugares.map((lugar) =>
     lugar.coords ? { ...lugar, coords: [X(lugar.coords[0]), Y(lugar.coords[1])] } : lugar,
   );
@@ -243,14 +204,14 @@ document.querySelector("#intercambiar").addEventListener("click", () => {
 });
 
 function zoom(factor) {
-  camara.ancho = Math.min(240, Math.max(45, camara.ancho / factor));
+  camara.ancho = Math.min(110, Math.max(22, camara.ancho / factor));
   aplicarCamara();
 }
 
 document.querySelector("#acercar").addEventListener("click", () => zoom(1.3));
 document.querySelector("#alejar").addEventListener("click", () => zoom(1 / 1.3));
 document.querySelector("#centrar").addEventListener("click", () =>
-  centrarEn(44, 81, 134),
+  centrarEn(50, 55, 78),
 );
 
 const punteros = new Map();
