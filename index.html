@@ -2,49 +2,45 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Mapa del Campus | TEC San Carlos</title>
   <meta name="description" content="Mapa interactivo peatonal del Campus Tecnológico Local San Carlos del TEC.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header>
-    <h1>Mapa del Campus</h1>
-    <p>TEC San Carlos · Encuentra tu ruta caminando</p>
-  </header>
+  <main id="app">
+    <section id="visor" aria-label="Mapa interactivo del campus">
+      <div id="escenario">
+        <img id="mapa" src="mapa-campus.png" alt="Mapa ilustrado del Campus Tecnológico Local San Carlos" draggable="false">
+        <svg id="ruta" viewBox="0 0 2400 3394" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div id="marcadores"></div>
+      </div>
+    </section>
 
-  <main>
-    <section class="panel" aria-label="Buscar ruta">
+    <header class="tarjeta buscador">
+      <h1>Mapa del Campus <span>TEC San Carlos</span></h1>
       <label>
-        ¿Desde dónde sales?
-        <select id="desde"></select>
+        <span class="punto origen"></span>
+        <select id="desde" aria-label="Punto de partida"></select>
       </label>
       <button id="intercambiar" type="button" aria-label="Intercambiar origen y destino">⇅</button>
       <label>
-        ¿A dónde vas?
-        <select id="hasta"></select>
+        <span class="punto destino"></span>
+        <select id="hasta" aria-label="Destino"></select>
       </label>
-      <p id="resultado" role="status"></p>
-    </section>
+    </header>
 
-    <section class="mapa" aria-label="Mapa del campus">
-      <div class="controles">
-        <button id="alejar" type="button" aria-label="Alejar mapa">−</button>
-        <button id="acercar" type="button" aria-label="Acercar mapa">+</button>
-      </div>
-      <div id="lienzo">
-        <div id="escenario">
-          <img id="mapa" src="mapa-campus.png" alt="Mapa del Campus Tecnológico Local San Carlos">
-          <svg id="ruta" viewBox="0 0 2400 3394" preserveAspectRatio="none" aria-hidden="true"></svg>
-        </div>
-      </div>
-    </section>
+    <nav class="controles" aria-label="Controles del mapa">
+      <button id="acercar" type="button" aria-label="Acercar mapa">+</button>
+      <button id="alejar" type="button" aria-label="Alejar mapa">−</button>
+      <button id="centrar" type="button" aria-label="Centrar mapa">◎</button>
+    </nav>
 
-    <footer>
-      <p>Elaborado por Eimy Salazar Rivas · Prototipo en validación</p>
-    </footer>
+    <section class="tarjeta resultado" aria-live="polite">
+      <p id="resultado"></p>
+      <p class="credito">Elaborado por Eimy Salazar Rivas · Arrastra el mapa y toca un marcador</p>
+    </section>
   </main>
-
   <script src="app.js"></script>
 </body>
 </html>

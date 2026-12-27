@@ -6,7 +6,11 @@
         "salud"
       ],
       "id": "enfermeria",
-      "nombre": "Enfermería"
+      "nombre": "Enfermería",
+      "coords": [
+        51.5,
+        77.2
+      ]
     },
     {
       "alias": [
@@ -14,7 +18,11 @@
         "biblio"
       ],
       "id": "biblioteca",
-      "nombre": "Biblioteca"
+      "nombre": "Biblioteca",
+      "coords": [
+        45,
+        83.6
+      ]
     },
     {
       "alias": [
@@ -22,7 +30,11 @@
         "soda"
       ],
       "id": "comedor",
-      "nombre": "Comedor"
+      "nombre": "Comedor",
+      "coords": [
+        49,
+        72
+      ]
     },
     {
       "alias": [
@@ -30,7 +42,11 @@
         "registro"
       ],
       "id": "admision-registro",
-      "nombre": "Admisión y Registro"
+      "nombre": "Admisión y Registro",
+      "coords": [
+        51.5,
+        79.3
+      ]
     },
     {
       "alias": [
@@ -38,7 +54,11 @@
         "pagos"
       ],
       "id": "tesoreria",
-      "nombre": "Tesorería"
+      "nombre": "Tesorería",
+      "coords": [
+        51.5,
+        73.8
+      ]
     },
     {
       "alias": [
@@ -54,14 +74,22 @@
         "compu"
       ],
       "id": "computacion",
-      "nombre": "Escuela de Computación"
+      "nombre": "Escuela de Computación",
+      "coords": [
+        47,
+        64.5
+      ]
     },
     {
       "alias": [
         "electronica"
       ],
       "id": "electronica",
-      "nombre": "Escuela de Electrónica"
+      "nombre": "Escuela de Electrónica",
+      "coords": [
+        43,
+        75
+      ]
     },
     {
       "alias": [
@@ -86,7 +114,11 @@
         "culturales cursos"
       ],
       "id": "idiomas-sociales",
-      "nombre": "Escuela de Idiomas y Ciencias Sociales"
+      "nombre": "Escuela de Idiomas y Ciencias Sociales",
+      "coords": [
+        34,
+        69.5
+      ]
     },
     {
       "alias": [
@@ -95,7 +127,11 @@
         "cultura"
       ],
       "id": "arte-cultura",
-      "nombre": "Arte y Cultura (Culturales)"
+      "nombre": "Arte y Cultura (Culturales)",
+      "coords": [
+        30.3,
+        66.4
+      ]
     },
     {
       "alias": [
@@ -103,7 +139,11 @@
         "gym"
       ],
       "id": "gimnasio",
-      "nombre": "Gimnasio"
+      "nombre": "Gimnasio",
+      "coords": [
+        40,
+        64.8
+      ]
     },
     {
       "alias": [
@@ -111,7 +151,11 @@
         "resis"
       ],
       "id": "residencias",
-      "nombre": "Residencias estudiantiles"
+      "nombre": "Residencias estudiantiles",
+      "coords": [
+        45.5,
+        45
+      ]
     },
     {
       "alias": [
@@ -120,7 +164,11 @@
         "seguridad"
       ],
       "id": "entrada-principal",
-      "nombre": "Entrada principal"
+      "nombre": "Entrada principal",
+      "coords": [
+        72,
+        87.2
+      ]
     },
     {
       "alias": [
@@ -129,28 +177,44 @@
         "sala de estudio"
       ],
       "id": "sala-247",
-      "nombre": "Sala 24/7"
+      "nombre": "Sala 24/7",
+      "coords": [
+        43.5,
+        85.5
+      ]
     },
     {
       "alias": [
         "devesa"
       ],
       "id": "devesa",
-      "nombre": "DEVESA"
+      "nombre": "DEVESA",
+      "coords": [
+        51,
+        80.8
+      ]
     },
     {
       "alias": [
         "jacaranda"
       ],
       "id": "jacaranda",
-      "nombre": "Jacaranda"
+      "nombre": "Jacaranda",
+      "coords": [
+        69.5,
+        62
+      ]
     },
     {
       "alias": [
         "ctec"
       ],
       "id": "ctec",
-      "nombre": "CTEC"
+      "nombre": "CTEC",
+      "coords": [
+        57,
+        84
+      ]
     },
     {
       "alias": [
@@ -160,7 +224,11 @@
       ],
       "id": "parqueo-bola",
       "nombre": "El Parqueo de la Bola",
-      "nota": "Salida/entrada del parqueo adornada con una bola precolombina, junto al edificio de Tesorería, Proveeduría, FUNDATEC, Servicios Generales, Enfermería y Admisión y Registro."
+      "nota": "Salida/entrada del parqueo adornada con una bola precolombina, junto al edificio de Tesorería, Proveeduría, FUNDATEC, Servicios Generales, Enfermería y Admisión y Registro.",
+      "coords": [
+        53.5,
+        77.2
+      ]
     }
   ],
   "rutasEjemplo": [
